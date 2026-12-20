@@ -1,0 +1,3956 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('mdr-color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>نمایشگر پیشرفته Markdown و فایل‌های متنی</title>
+
+  <!-- Persian, Latin & Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lalezar&family=Merriweather:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Optional CDN libraries (with built-in offline fallbacks) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Customizable theme tokens */
+      --bg: light-dark(#f8fafc, #0f172a);
+      --surface: light-dark(#ffffff, #1e293b);
+      --surface-alt: light-dark(#f1f5f9, #0b1120);
+      --text: light-dark(#0f172a, #e2e8f0);
+      --text-muted: light-dark(#475569, #94a3b8);
+      --border: light-dark(#e2e8f0, #334155);
+      --accent: light-dark(#2563eb, #60a5fa);
+      --accent-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.14));
+      --code-bg: light-dark(#0f172a, #020617);
+      --code-text: #e2e8f0;
+      --inline-code-bg: light-dark(#f1f5f9, #334155);
+      --blockquote-bg: light-dark(#f8fafc, #172033);
+
+      /* Customizable typography tokens */
+      --font-fa: "Vazirmatn", "IBM Plex Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+      --font-en: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-body: "Inter", var(--font-fa);
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-size: 17px;
+      --line-height: 1.85;
+      --para-spacing: 1.15em;
+      --content-width: 78ch;
+      --text-align: start;
+      --heading-scale: 1;
+      --radius: 12px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    /* Theme Presets */
+    :root[data-preset="sepia"] {
+      color-scheme: light;
+      --bg: #f4ecd8;
+      --surface: #fbf6ea;
+      --surface-alt: #ece0c6;
+      --text: #3d2c1e;
+      --text-muted: #78614c;
+      --border: #dfd1b4;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.12);
+      --code-bg: #2b2118;
+      --code-text: #f5ebd6;
+      --inline-code-bg: #eadcc0;
+      --blockquote-bg: #f3e9d2;
+    }
+
+    :root[data-preset="nord"] {
+      color-scheme: dark;
+      --bg: #2e3440;
+      --surface: #3b4252;
+      --surface-alt: #242933;
+      --text: #eceff4;
+      --text-muted: #d8dee9;
+      --border: #4c566a;
+      --accent: #88c0d0;
+      --accent-soft: rgba(136, 192, 208, 0.15);
+      --code-bg: #242933;
+      --code-text: #eceff4;
+      --inline-code-bg: #434c5e;
+      --blockquote-bg: #353c4a;
+    }
+
+    :root[data-preset="contrast"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #141414;
+      --text: #ffffff;
+      --text-muted: #d4d4d4;
+      --border: #404040;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.18);
+      --code-bg: #111111;
+      --code-text: #fef08a;
+      --inline-code-bg: #262626;
+      --blockquote-bg: #141414;
+    }
+
+    :root[data-preset="dracula"] {
+      color-scheme: dark;
+      --bg: #21222c;
+      --surface: #282a36;
+      --surface-alt: #191a21;
+      --text: #f8f8f2;
+      --text-muted: #bd93f9;
+      --border: #44475a;
+      --accent: #ff79c6;
+      --accent-soft: rgba(255, 121, 198, 0.15);
+      --code-bg: #191a21;
+      --code-text: #f8f8f2;
+      --inline-code-bg: #44475a;
+      --blockquote-bg: #2d303e;
+    }
+
+    :root[data-preset="tokyo-night"] {
+      color-scheme: dark;
+      --bg: #16161e;
+      --surface: #1a1b26;
+      --surface-alt: #13131a;
+      --text: #c0caf5;
+      --text-muted: #787c99;
+      --border: #292e42;
+      --accent: #7aa2f7;
+      --accent-soft: rgba(122, 162, 247, 0.15);
+      --code-bg: #13131a;
+      --code-text: #c0caf5;
+      --inline-code-bg: #292e42;
+      --blockquote-bg: #1f2335;
+    }
+
+    :root[data-preset="catppuccin"] {
+      color-scheme: dark;
+      --bg: #181825;
+      --surface: #1e1e2e;
+      --surface-alt: #11111b;
+      --text: #cdd6f4;
+      --text-muted: #a6adc8;
+      --border: #313244;
+      --accent: #cba6f7;
+      --accent-soft: rgba(203, 166, 247, 0.15);
+      --code-bg: #11111b;
+      --code-text: #cdd6f4;
+      --inline-code-bg: #313244;
+      --blockquote-bg: #242436;
+    }
+
+    :root[data-preset="gruvbox"] {
+      color-scheme: dark;
+      --bg: #1d2021;
+      --surface: #282828;
+      --surface-alt: #181818;
+      --text: #ebdbb2;
+      --text-muted: #a89984;
+      --border: #3c3836;
+      --accent: #fe8019;
+      --accent-soft: rgba(254, 128, 25, 0.16);
+      --code-bg: #181818;
+      --code-text: #ebdbb2;
+      --inline-code-bg: #3c3836;
+      --blockquote-bg: #32302f;
+    }
+
+    :root[data-preset="solarized-dark"] {
+      color-scheme: dark;
+      --bg: #00212b;
+      --surface: #002b36;
+      --surface-alt: #001a22;
+      --text: #93a1a1;
+      --text-muted: #657b83;
+      --border: #073642;
+      --accent: #2aa198;
+      --accent-soft: rgba(42, 161, 152, 0.18);
+      --code-bg: #001a22;
+      --code-text: #93a1a1;
+      --inline-code-bg: #073642;
+      --blockquote-bg: #04313c;
+    }
+
+    :root[data-preset="solarized-light"] {
+      color-scheme: light;
+      --bg: #eee8d5;
+      --surface: #fdf6e3;
+      --surface-alt: #e6dfc8;
+      --text: #586e75;
+      --text-muted: #839496;
+      --border: #dcd5be;
+      --accent: #268bd2;
+      --accent-soft: rgba(38, 139, 210, 0.14);
+      --code-bg: #002b36;
+      --code-text: #eee8d5;
+      --inline-code-bg: #e6dfc8;
+      --blockquote-bg: #f5eedb;
+    }
+
+    :root[data-preset="mint"] {
+      color-scheme: light;
+      --bg: #ecfdf5;
+      --surface: #ffffff;
+      --surface-alt: #d1fae5;
+      --text: #064e3b;
+      --text-muted: #047857;
+      --border: #a7f3d0;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.13);
+      --code-bg: #022c22;
+      --code-text: #d1fae5;
+      --inline-code-bg: #d1fae5;
+      --blockquote-bg: #f0fdf4;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Reading progress bar */
+    .progress-bar {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-block-end: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    .btn-icon {
+      padding: 0.42rem 0.55rem;
+    }
+
+    .search-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding-inline: 0.55rem;
+      gap: 0.35rem;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.38rem 0;
+      width: 11rem;
+      outline: none;
+    }
+
+    .search-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      max-width: 100%;
+    }
+
+    /* Left/Start TOC & Files Sidebar */
+    .sidebar {
+      width: 270px;
+      position: sticky;
+      inset-block-start: 56px;
+      height: calc(100dvh - 56px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sidebar.is-collapsed {
+      display: none;
+    }
+
+    .sidebar-section h3 {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .file-list, .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.42rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text);
+      border: 1px solid transparent;
+    }
+
+    .file-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .file-item.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+      font-weight: 600;
+    }
+
+    .file-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: start;
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0 0.2rem;
+      font-size: 0.9rem;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 0.3rem 0.5rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .toc-link:hover, .toc-link.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .toc-link[data-level="2"] { padding-inline-start: 1rem; }
+    .toc-link[data-level="3"] { padding-inline-start: 1.75rem; font-size: 0.8rem; }
+    .toc-link[data-level="4"] { padding-inline-start: 2.3rem; font-size: 0.78rem; }
+
+    /* Reader Area */
+    .reader-stage {
+      min-width: 0;
+      padding: 1.75rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Dropzone / Empty State */
+    .dropzone {
+      width: min(100%, 44rem);
+      margin-block: 2rem;
+      padding: 3rem 2rem;
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .dropzone.is-dragover, body.is-dragover .reader-stage {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .dropzone h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .dropzone p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 34rem;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    /* Document Container */
+    .doc-card {
+      width: min(100%, var(--content-width));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1.25rem, 3.5vw, 2.75rem);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+      display: none;
+    }
+
+    .doc-card.is-visible {
+      display: block;
+    }
+
+    .doc-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-block-end: 0.85rem;
+      margin-block-end: 1.5rem;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Rendered Markdown Typography */
+    .markdown-body {
+      font-family: var(--font-body);
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      text-align: var(--text-align);
+      overflow-wrap: break-word;
+    }
+
+    .markdown-body > *:first-child { margin-top: 0; }
+    .markdown-body > *:last-child { margin-bottom: 0; }
+
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4,
+    .markdown-body h5,
+    .markdown-body h6 {
+      margin-block-start: 1.75em;
+      margin-block-end: 0.65em;
+      line-height: 1.35;
+      font-weight: 700;
+      scroll-margin-top: 72px;
+    }
+
+    .markdown-body h1 { font-size: calc(2em * var(--heading-scale)); border-block-end: 1px solid var(--border); padding-block-end: 0.35em; }
+    .markdown-body h2 { font-size: calc(1.55em * var(--heading-scale)); border-block-end: 1px solid var(--border); padding-block-end: 0.28em; }
+    .markdown-body h3 { font-size: calc(1.28em * var(--heading-scale)); }
+    .markdown-body h4 { font-size: calc(1.1em * var(--heading-scale)); }
+
+    .markdown-body p {
+      margin-block: 0 var(--para-spacing);
+    }
+
+    .markdown-body a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      padding-inline-start: 1.6em;
+      margin-block: 0 var(--para-spacing);
+    }
+
+    .markdown-body li {
+      margin-block: 0.3em;
+    }
+
+    .markdown-body li input[type="checkbox"] {
+      accent-color: var(--accent);
+      margin-inline-end: 0.45em;
+      transform: scale(1.1);
+    }
+
+    .markdown-body blockquote {
+      margin-inline: 0;
+      margin-block: 1em;
+      padding: 0.75em 1.15em;
+      border-inline-start: 4px solid var(--accent);
+      background: var(--blockquote-bg);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-muted);
+    }
+
+    [dir="rtl"] .markdown-body blockquote {
+      border-radius: 8px 0 0 8px;
+    }
+
+    .markdown-body blockquote > *:last-child {
+      margin-bottom: 0;
+    }
+
+    .markdown-body hr {
+      border: none;
+      border-block-start: 1px solid var(--border);
+      margin-block: 2em;
+    }
+
+    .markdown-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    /* Inline code & Code blocks (always LTR) */
+    .markdown-body :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--inline-code-bg);
+      padding: 0.14em 0.42em;
+      border-radius: 6px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin-block: 1.1em;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .markdown-body pre {
+      margin: 0;
+      padding: 1.05rem 1.15rem;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      line-height: 1.6;
+      border: 1px solid var(--border);
+    }
+
+    .markdown-body pre code {
+      font-family: inherit;
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 0.22rem 0.55rem;
+      font-size: 0.74rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.15s, background-color 0.15s;
+    }
+
+    .copy-code-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Responsive Tables (per modern-web-guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      container-type: inline-size;
+      margin-block: 1.25em;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.93em;
+    }
+
+    .markdown-body thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-alt);
+    }
+
+    .markdown-body th, .markdown-body td {
+      padding: 0.65rem 0.85rem;
+      border-block-end: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    .markdown-body th:last-child, .markdown-body td:last-child {
+      border-inline-end: none;
+    }
+
+    .markdown-body tbody tr:last-child td {
+      border-block-end: none;
+    }
+
+    .markdown-body tbody tr:nth-child(even) {
+      background: color-mix(in srgb, var(--surface-alt) 55%, transparent);
+    }
+
+    /* Raw / Source Code View */
+    .raw-editor {
+      width: 100%;
+      min-height: 60vh;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      resize: vertical;
+      direction: auto;
+    }
+
+    mark.search-hit {
+      background: #facc15;
+      color: #000;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Customization Settings Dialog (Drawer) */
+    dialog.settings-dialog {
+      margin: 0;
+      margin-inline-start: auto;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: min(390px, 92vw);
+      border: none;
+      border-inline-start: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.2);
+    }
+
+    dialog.settings-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .settings-head {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .settings-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .settings-body {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .setting-group:last-child {
+      border-block-end: none;
+    }
+
+    .setting-group-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .control-value {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    select, input[type="range"], input[type="color"] {
+      accent-color: var(--accent);
+    }
+
+    select {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+    }
+
+    .color-item input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.3rem;
+      background: var(--surface-alt);
+      padding: 0.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.38rem 0.4rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .segmented button.is-active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* Paste Dialog */
+    dialog.paste-dialog {
+      width: min(680px, 92vw);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 1.25rem;
+    }
+
+    dialog.paste-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    dialog.paste-dialog textarea {
+      width: 100%;
+      min-height: 240px;
+      margin-block: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    /* Inline SVG icons (replace emoji glyphs) */
+    .icon {
+      width: 1.1em;
+      height: 1.1em;
+      flex: none;
+      display: inline-block;
+      vertical-align: -0.16em;
+      pointer-events: none;
+    }
+
+    .brand > .icon {
+      width: 1.35em;
+      height: 1.35em;
+      color: var(--accent);
+    }
+
+    .search-box > .icon {
+      width: 1em;
+      height: 1em;
+      color: var(--text-muted);
+    }
+
+    .dropzone-icon {
+      color: var(--accent);
+    }
+
+    .dropzone-icon .icon {
+      width: 2.8rem;
+      height: 2.8rem;
+      vertical-align: 0;
+    }
+
+    .setting-group-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .setting-group-title .icon,
+    .settings-head h2 .icon {
+      width: 1.05em;
+      height: 1.05em;
+    }
+
+    .settings-head h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .file-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-remove .icon {
+      width: 0.9em;
+      height: 0.9em;
+    }
+
+    /* Folder groups in the file sidebar */
+    .folder-group {
+      list-style: none;
+    }
+
+    .folder-group summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .folder-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .folder-group summary:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .folder-group .folder-chevron {
+      flex: 0 0 auto;
+      width: 0.85em;
+      height: 0.85em;
+      transform: rotate(90deg);
+      transition: transform 0.15s ease;
+    }
+
+    .folder-group details[open] .folder-chevron {
+      transform: rotate(0deg);
+    }
+
+    .folder-group .folder-icon {
+      flex: 0 0 auto;
+      width: 0.95em;
+      height: 0.95em;
+      color: var(--accent);
+    }
+
+    .folder-group .folder-name {
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: start;
+    }
+
+    .folder-group .folder-count {
+      flex: 0 0 auto;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-radius: 999px;
+      padding: 0.05rem 0.42rem;
+    }
+
+    .folder-files {
+      list-style: none;
+      margin: 0.15rem 0 0.45rem;
+      padding: 0;
+      padding-inline-start: 0.6rem;
+      border-inline-start: 1px dashed var(--border);
+      margin-inline-start: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .toast {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 1.2rem;
+      margin-inline: auto;
+      width: fit-content;
+      max-width: min(92vw, 34rem);
+      padding: 0.6rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      z-index: 115;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .paste-dialog h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Selection → translate */
+    .sel-translate-btn {
+      position: fixed;
+      z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .sel-translate-btn[hidden] {
+      display: none;
+    }
+
+    .sel-translate-btn .icon {
+      width: 1em;
+      height: 1em;
+    }
+
+    .translate-panel {
+      position: fixed;
+      z-index: 121;
+      width: min(400px, 92vw);
+      max-height: 55vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      text-align: start;
+    }
+
+    .translate-panel[hidden] {
+      display: none;
+    }
+
+    .translate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .translate-head.is-dragging {
+      cursor: grabbing;
+    }
+
+    .translate-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: default;
+    }
+
+    .translate-head-actions select {
+      cursor: pointer;
+    }
+
+    .translate-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .translate-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .translate-head-actions select {
+      width: auto;
+      padding: 0.24rem 0.4rem;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .translate-head-actions .btn {
+      padding: 0.26rem 0.44rem;
+      font-size: 0.74rem;
+    }
+
+    .translate-body {
+      padding: 0.75rem 0.85rem;
+      overflow-y: auto;
+      font-size: 0.95rem;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      unicode-bidi: plaintext;
+      font-family: var(--font-body);
+    }
+
+    .translate-body.is-loading {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .translate-body.is-error {
+      color: #ef4444;
+      font-size: 0.85rem;
+    }
+
+    .icon-spin {
+      animation: mdr-spin 0.9s linear infinite;
+    }
+
+    @keyframes mdr-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== v2: motion, polish, translation UI ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    @keyframes mdr-fade { from { opacity: 0; } }
+    @keyframes mdr-rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes mdr-pop { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+    @keyframes mdr-shimmer { to { background-position: -200% 0; } }
+    @keyframes mdr-float { 50% { transform: translateY(-8px); } }
+    @keyframes mdr-flash { from { background: var(--accent-soft); } }
+
+    :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
+      animation: none !important; transition: none !important; scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root[data-motion="system"] *, :root[data-motion="system"] *::before, :root[data-motion="system"] *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+      }
+    }
+
+    .btn { transition: border-color .15s, background-color .15s, transform .15s, box-shadow .2s; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .btn:active { transform: scale(.97); }
+    .btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .progress-bar { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff)); box-shadow: 0 0 10px var(--accent); }
+    .topbar { transition: transform .3s ease, background-color .2s; }
+    .topbar.is-hidden { transform: translateY(-100%); }
+    dialog.paste-dialog[open] { animation: mdr-pop .22s cubic-bezier(.2,.8,.2,1); }
+    dialog::backdrop { backdrop-filter: blur(3px); }
+    .doc-card.is-visible { animation: mdr-rise .45s cubic-bezier(.2,.7,.2,1) both; }
+    .markdown-body.is-entering > *:nth-child(-n+14) { animation: mdr-rise .5s cubic-bezier(.2,.7,.2,1) both; }
+    .dropzone-icon { animation: mdr-float 3.6s ease-in-out infinite; }
+    .toc-link { transition: background-color .15s, color .15s, padding .2s; }
+    .toc-link.is-active { font-weight: 700; }
+    .markdown-body img, .markdown-body pre, .markdown-body table { border-radius: calc(var(--radius) * .7); }
+    :root[data-wrap="1"] .markdown-body pre, :root[data-wrap="1"] .markdown-body pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .control-row.is-inline { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+    .control-row input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); cursor: pointer; }
+    .swatches { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .swatch { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+    .swatch:hover { transform: scale(1.15); }
+    .swatch.is-active { box-shadow: 0 0 0 2px var(--accent); }
+
+    .to-top { position: fixed; inset-inline-end: 1rem; inset-block-end: 1rem; z-index: 90; opacity: 0; pointer-events: none; transform: translateY(10px); border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+    .to-top.is-shown { opacity: 1; pointer-events: auto; transform: none; }
+
+    .sel-translate-btn { animation: mdr-pop .18s ease both; transition: transform .15s, box-shadow .2s; }
+    .sel-translate-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+    .translate-panel { width: min(440px, 92vw); animation: mdr-pop .22s cubic-bezier(.2,.8,.2,1) both; }
+    .translate-panel.is-pinned { border-color: var(--accent); }
+    #translatePinBtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .translate-src { padding: .45rem .85rem; font-size: .78rem; color: var(--text-muted); border-block-end: 1px dashed var(--border); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; unicode-bidi: plaintext; }
+    .translate-body.is-loading { display: block; }
+    .translate-body.is-error { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+    .tr-skel { height: .72rem; border-radius: 6px; margin: .55rem 0; background: linear-gradient(90deg, var(--surface-alt) 25%, var(--border) 50%, var(--surface-alt) 75%); background-size: 200% 100%; animation: mdr-shimmer 1.2s linear infinite; }
+
+    .tr-status { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: center; max-width: 94vw; padding: .5rem .8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 10px 34px rgba(0,0,0,.25); font-size: .82rem; animation: mdr-pop .25s both; }
+    .tr-status[hidden] { display: none; }
+    .tr-status select { width: auto; padding: .24rem .4rem; font-size: .75rem; border-radius: 6px; }
+    .tr-bar { width: 110px; height: 5px; border-radius: 9px; background: var(--surface-alt); overflow: hidden; }
+    .tr-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+    .markdown-body [data-tr="1"] { animation: mdr-flash .9s ease; }
+    .markdown-body.is-bilingual:not(.is-showing-original) [data-orig]::after { content: attr(data-orig); display: block; margin-block-start: .35em; padding-inline-start: .65em; border-inline-start: 2px solid var(--accent); font-size: .86em; font-weight: 400; color: var(--text-muted); unicode-bidi: plaintext; }
+    @media (max-width: 760px) { .topbar .btn-text { display: none; } .topbar .btn-primary .btn-text { display: inline; } }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        max-height: 260px;
+        border-inline-end: none;
+        border-block-end: 1px solid var(--border);
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-bar, .copy-code-btn, .doc-meta-bar, .sel-translate-btn, .translate-panel, .tr-status, .to-top {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+      }
+      .reader-stage {
+        padding: 0;
+      }
+      .doc-card {
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline SVG sprite (replaces emoji everywhere in the UI) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+      <symbol id="i-upload-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></symbol>
+      <symbol id="i-align-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="3" y1="6" y2="6"/><line x1="15" x2="3" y1="12" y2="12"/><line x1="17" x2="3" y1="18" y2="18"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-languages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+      <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="topbar-group">
+      <button class="btn btn-icon" id="toggleSidebarBtn" title="نمایش/مخفی کردن نوار کناری" aria-label="نوار کناری">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+      </button>
+      <div class="brand">
+        <svg class="icon" aria-hidden="true"><use href="#i-book-open"></use></svg>
+        <span>نمایشگر Markdown</span>
+        <span class="brand-badge">FA / EN</span>
+      </div>
+    </div>
+
+    <div class="topbar-group">
+      <div class="search-box">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input type="search" id="searchInput" placeholder="جستجو در متن...">
+        <span class="search-count" id="searchCount"></span>
+      </div>
+
+      <input type="file" id="fileInput" multiple accept=".md,.markdown,.txt,.log,.json,.csv,.tsv,.yaml,.yml,.xml,.html,.htm,.css,.js,.py,.sh" hidden>
+      <button class="btn btn-primary" id="openFileBtn">
+        <svg class="icon" aria-hidden="true"><use href="#i-folder-open"></use></svg>
+        <span class="btn-text">باز کردن فایل</span>
+      </button>
+      <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+      <button class="btn" id="openFolderBtn" title="باز کردن پوشه و همه فایل‌های پشتیبانی‌شده داخل آن">
+        <svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>
+        <span class="btn-text">باز کردن پوشه</span>
+      </button>
+      <button class="btn" id="pasteBtn">
+        <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+        <span class="btn-text">چسباندن متن</span>
+      </button>
+      <button class="btn" id="toggleRawBtn" title="نمایش کد خام / رندر شده">
+        <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
+        <span class="btn-text">خام</span>
+      </button>
+      <button class="btn" id="fullTranslateBtn" title="ترجمه کامل سند (Alt+T)">
+        <svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg>
+        <span class="btn-text">ترجمه سند</span>
+      </button>
+      <button class="btn" id="printBtn" title="چاپ یا خروجی PDF">
+        <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+        <span class="btn-text">چاپ</span>
+      </button>
+      <button class="btn" id="openSettingsBtn">
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        <span class="btn-text">شخصی‌سازی</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <h3>
+          <span>فایل‌ها و پوشه‌های باز شده</span>
+          <button class="file-remove" id="clearFilesBtn" title="پاک کردن لیست" aria-label="پاک کردن لیست">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+          </button>
+        </h3>
+        <ul class="file-list" id="fileList">
+          <li style="font-size: 0.82rem; color: var(--text-muted);">هنوز فایلی باز نشده است</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>فهرست مطالب (TOC)</h3>
+        <ul class="toc-list" id="tocList">
+          <li style="font-size: 0.82rem; color: var(--text-muted);">تیترهای سند اینجا نمایش داده می‌شوند</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="reader-stage">
+      <section class="dropzone" id="dropzone">
+        <div class="dropzone-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload-cloud"></use></svg>
+        </div>
+        <h2>فایل‌ها، پوشه‌ها یا متن Markdown خود را اینجا رها کنید</h2>
+        <p>پشتیبانی کامل از فایل‌های <code>.md</code>، <code>.txt</code>، <code>.json</code>، <code>.csv</code>، <code>.log</code>، <code>.yaml</code> و کدها — با امکان انتخاب یک پوشه کامل و نمایش گروه‌بندی‌شده فایل‌های آن، چیدمان هوشمند فارسی و انگلیسی و تنظیمات کامل ظاهری.</p>
+        <div class="dropzone-actions">
+          <button class="btn btn-primary" id="dropOpenBtn">انتخاب فایل از سیستم</button>
+          <button class="btn" id="dropOpenFolderBtn">انتخاب پوشه از سیستم</button>
+          <button class="btn" id="dropPasteBtn">چسباندن متن Markdown</button>
+          <button class="btn" id="loadSampleBtn">نمایش سند نمونه</button>
+        </div>
+      </section>
+
+      <article class="doc-card" id="docCard">
+        <div class="doc-meta-bar">
+          <span id="docFileName">سند</span>
+          <span id="docStats"></span>
+        </div>
+        <div class="markdown-body" id="markdownOutput"></div>
+        <textarea class="raw-editor" id="rawOutput" hidden readonly></textarea>
+      </article>
+    </main>
+  </div>
+
+  <!-- Customization Drawer Dialog -->
+  <dialog class="settings-dialog" id="settingsDialog" aria-label="تنظیمات شخصی‌سازی">
+    <div class="settings-head">
+      <h2>
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        شخصی‌سازی کامل ظاهر
+      </h2>
+      <button class="btn btn-icon" id="closeSettingsBtn" autofocus aria-label="بستن">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <!-- Theme & Colors -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg>
+          تم و رنگ‌بندی
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">حالت رنگ (Color Scheme)</span>
+          <div class="segmented" id="schemeSegmented">
+            <button type="button" data-scheme="system">سیستم</button>
+            <button type="button" data-scheme="light">روشن</button>
+            <button type="button" data-scheme="dark">تیره</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="presetSelect">تم آماده (Preset)</label>
+          <select id="presetSelect">
+            <option value="default">پیش‌فرض (مدرن)</option>
+            <option value="sepia">سپیا (مناسب مطالعه طولانی)</option>
+            <option value="mint">نعنایی ملایم (روشن)</option>
+            <option value="solarized-light">سولارایزد روشن (Solarized Light)</option>
+            <option value="solarized-dark">سولارایزد تیره (Solarized Dark)</option>
+            <option value="nord">نورد (Nord تیره ملایم)</option>
+            <option value="tokyo-night">توکیو نایت (Tokyo Night)</option>
+            <option value="catppuccin">کت‌پوچین موکا (Catppuccin)</option>
+            <option value="dracula">دراکولا (Dracula)</option>
+            <option value="gruvbox">گراوباکس (Gruvbox گرم)</option>
+            <option value="contrast">کنتراست بالا (High Contrast)</option>
+            <option value="custom">سفارشی (رنگ‌های دلخواه)</option>
+          </select>
+        </div>
+
+        <div class="color-grid">
+          <label class="color-item">
+            <span>پس‌زمینه صفحه</span>
+            <input type="color" id="colorBg" value="#f8fafc">
+          </label>
+          <label class="color-item">
+            <span>کارت متن</span>
+            <input type="color" id="colorSurface" value="#ffffff">
+          </label>
+          <label class="color-item">
+            <span>رنگ متن</span>
+            <input type="color" id="colorText" value="#0f172a">
+          </label>
+          <label class="color-item">
+            <span>رنگ تاکیدی</span>
+            <input type="color" id="colorAccent" value="#2563eb">
+          </label>
+          <label class="color-item">
+            <span>پس‌زمینه کد</span>
+            <input type="color" id="colorCodeBg" value="#0f172a">
+          </label>
+          <label class="color-item">
+            <span>رنگ کد</span>
+            <input type="color" id="colorCodeText" value="#e2e8f0">
+          </label>
+        </div>
+      </div>
+
+      <!-- Fonts -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-type"></use></svg>
+          فونت‌های فارسی و خارجی
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="fontFaSelect">فونت فارسی</label>
+          <select id="fontFaSelect">
+            <option value='"Vazirmatn", sans-serif'>وزیرمتن (Vazirmatn)</option>
+            <option value='"IBM Plex Sans Arabic", sans-serif'>IBM Plex Sans Arabic</option>
+            <option value='"Noto Naskh Arabic", serif'>نوتو نسخ (Noto Naskh)</option>
+            <option value='"Lalezar", cursive'>لاله‌زار (Lalezar)</option>
+            <option value='Tahoma, "Segoe UI", sans-serif'>تاهوما / سیستمی (Tahoma)</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="fontEnSelect">فونت لاتین / انگلیسی</label>
+          <select id="fontEnSelect">
+            <option value='"Inter", system-ui, sans-serif'>Inter</option>
+            <option value='"Plus Jakarta Sans", sans-serif'>Plus Jakarta Sans</option>
+            <option value='"Merriweather", Georgia, serif'>Merriweather (Serif)</option>
+            <option value='system-ui, -apple-system, sans-serif'>فونت پیش‌فرض سیستم</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="fontMonoSelect">فونت کد و لاگ (Monospace)</label>
+          <select id="fontMonoSelect">
+            <option value='"JetBrains Mono", monospace'>JetBrains Mono</option>
+            <option value='"Fira Code", monospace'>Fira Code</option>
+            <option value='ui-monospace, Consolas, monospace'>Consolas / سیستمی</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="customFontInput">افزودن فونت دلخواه از سیستم (.ttf / .woff2)</label>
+          <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2">
+        </div>
+      </div>
+
+      <!-- Typography & Layout -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-align-left"></use></svg>
+          تایپوگرافی و چیدمان
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">جهت سند (Direction)</span>
+          <div class="segmented" id="dirSegmented">
+            <button type="button" data-dir="auto">خودکار</button>
+            <button type="button" data-dir="rtl">راست‌چین</button>
+            <button type="button" data-dir="ltr">چپ‌چین</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="alignSelect">تراز متن</label>
+          <select id="alignSelect">
+            <option value="start">پیش‌فرض (شروع خط)</option>
+            <option value="justify">هم‌تراز دوطرفه (Justify)</option>
+            <option value="right">راست</option>
+            <option value="left">چپ</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="fontSizeRange">
+            <span>اندازه فونت</span>
+            <span class="control-value" id="fontSizeVal">17px</span>
+          </label>
+          <input type="range" id="fontSizeRange" min="13" max="26" step="1" value="17">
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="lineHeightRange">
+            <span>فاصله خطوط (Line Height)</span>
+            <span class="control-value" id="lineHeightVal">1.85</span>
+          </label>
+          <input type="range" id="lineHeightRange" min="1.3" max="2.5" step="0.05" value="1.85">
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="paraSpacingRange">
+            <span>فاصله پاراگراف‌ها</span>
+            <span class="control-value" id="paraSpacingVal">1.15em</span>
+          </label>
+          <input type="range" id="paraSpacingRange" min="0.5" max="2.2" step="0.05" value="1.15">
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="widthRange">
+            <span>عرض ستون مطالعه</span>
+            <span class="control-value" id="widthVal">78ch</span>
+          </label>
+          <input type="range" id="widthRange" min="50" max="140" step="2" value="78">
+        </div>
+
+        <div class="control-row">
+          <label class="control-label" for="headingScaleRange">
+            <span>مقیاس تیترها</span>
+            <span class="control-value" id="headingScaleVal">1.0</span>
+          </label>
+          <input type="range" id="headingScaleRange" min="0.8" max="1.4" step="0.05" value="1">
+        </div>
+      </div>
+
+      <!-- Translation -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg>
+          ترجمه
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="trTargetSelect">زبان مقصد پیش‌فرض</label>
+          <select id="trTargetSelect"></select>
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="trTriggerSelect">رفتار هنگام انتخاب متن</label>
+          <select id="trTriggerSelect">
+            <option value="button">نمایش دکمه ترجمه</option>
+            <option value="auto">ترجمه خودکار پس از انتخاب</option>
+            <option value="off">غیرفعال</option>
+          </select>
+        </div>
+        <div class="control-row is-inline">
+          <label class="control-label" for="trBilingualChk">نمایش متن اصلی زیر ترجمه (دوزبانه)</label>
+          <input type="checkbox" id="trBilingualChk">
+        </div>
+      </div>
+
+      <!-- Motion & behavior -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          ظاهر، حرکت و رفتار
+        </div>
+        <div class="control-row">
+          <span class="control-label">رنگ تأکید (Accent)</span>
+          <div class="swatches" id="accentSwatches"></div>
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="radiusRange">
+            <span>گردی گوشه‌ها</span>
+            <span class="control-value" id="radiusVal">12px</span>
+          </label>
+          <input type="range" id="radiusRange" min="0" max="28" step="1" value="12">
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="motionSelect">انیمیشن‌ها</label>
+          <select id="motionSelect">
+            <option value="system">مطابق تنظیم سیستم</option>
+            <option value="full">همیشه فعال</option>
+            <option value="off">خاموش</option>
+          </select>
+        </div>
+        <div class="control-row is-inline">
+          <label class="control-label" for="autoHideChk">مخفی شدن نوار بالا هنگام اسکرول</label>
+          <input type="checkbox" id="autoHideChk">
+        </div>
+        <div class="control-row is-inline">
+          <label class="control-label" for="wrapCodeChk">شکستن خطوط طولانی کد</label>
+          <input type="checkbox" id="wrapCodeChk">
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="setting-group">
+        <div class="setting-group-title">
+          <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+          مدیریت تنظیمات
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn" id="exportSettingsBtn">خروجی تنظیمات</button>
+          <button class="btn" id="importSettingsBtn">ورودی تنظیمات</button>
+          <input type="file" id="importSettingsFile" accept=".json" hidden>
+          <button class="btn" id="resetSettingsBtn" style="color: #ef4444;">بازنشانی پیش‌فرض</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Paste Markdown Dialog -->
+  <dialog class="paste-dialog" id="pasteDialog" aria-label="چسباندن متن">
+    <h3 style="margin: 0;">
+      <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+      چسباندن متن Markdown یا کد
+    </h3>
+    <textarea id="pasteTextarea" placeholder="# عنوان نمونه&#10;متن خود را اینجا جای‌گذاری کنید..."></textarea>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <button class="btn" id="cancelPasteBtn">انصراف</button>
+      <button class="btn btn-primary" id="confirmPasteBtn">نمایش سند</button>
+    </div>
+  </dialog>
+
+  <!-- Selection → Translate: floating trigger + result panel -->
+  <button type="button" class="sel-translate-btn" id="selTranslateBtn" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg>
+    <span>ترجمه</span>
+  </button>
+
+  <div class="translate-panel" id="translatePanel" role="dialog" aria-label="ترجمه متن انتخاب‌شده" hidden>
+    <div class="translate-head">
+      <span class="translate-title">
+        <svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg>
+        ترجمه
+      </span>
+      <div class="translate-head-actions">
+        <select id="translateTargetSelect" aria-label="زبان مقصد"></select>
+        <button type="button" class="btn btn-icon" id="translatePinBtn" aria-pressed="false" title="سنجاق کردن پنل" aria-label="سنجاق کردن پنل">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+        </button>
+        <button type="button" class="btn btn-icon" id="translateSpeakBtn" title="خواندن ترجمه" aria-label="خواندن ترجمه">
+          <svg class="icon" aria-hidden="true"><use href="#i-volume"></use></svg>
+        </button>
+        <button type="button" class="btn btn-icon" id="translateCopyBtn" title="کپی ترجمه" aria-label="کپی ترجمه">
+          <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+        </button>
+        <button type="button" class="btn btn-icon" id="translateCloseBtn" title="بستن" aria-label="بستن">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="translate-src" id="translateSrc" dir="auto"></div>
+    <div class="translate-body" id="translateBody" dir="auto"></div>
+  </div>
+
+  <!-- Full-document translation status -->
+  <div class="tr-status" id="trStatus" role="status" aria-live="polite" hidden>
+    <svg class="icon icon-spin" id="trSpin" aria-hidden="true"><use href="#i-loader"></use></svg>
+    <span id="trLabel">در حال ترجمه…</span>
+    <div class="tr-bar"><i id="trBarFill"></i></div>
+    <select id="trDocTarget" aria-label="زبان مقصد سند"></select>
+    <button type="button" class="btn btn-icon" id="trToggleBtn" title="نمایش متن اصلی / ترجمه" aria-label="نمایش متن اصلی یا ترجمه" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg>
+    </button>
+    <button type="button" class="btn btn-icon" id="trCloseBtn" title="بازگرداندن متن اصلی" aria-label="بستن ترجمه سند">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+
+  <button type="button" class="btn btn-icon to-top" id="toTopBtn" title="بالای صفحه" aria-label="بازگشت به بالا">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+  </button>
+
+  <script>
+    (async () => {
+      const root = document.documentElement;
+      const $ = (id) => document.getElementById(id);
+
+      /* ---------- Inline SVG icon helpers ---------- */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function iconHTML(name, cls = 'icon') {
+        return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+      }
+
+      function makeIcon(name, cls = 'icon') {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', cls);
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', `#i-${name}`);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      /* ---------- Session persistence (IndexedDB, localStorage fallback) ---------- */
+      const DB_NAME = 'mdr-reader-db';
+      const DB_VERSION = 1;
+      const LS_KEY = 'mdr-reader-files';
+      let persistence = null;
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          let req;
+          try {
+            req = indexedDB.open(DB_NAME, DB_VERSION);
+          } catch (err) {
+            reject(err);
+            return;
+          }
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('files')) {
+              db.createObjectStore('files', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('meta')) {
+              db.createObjectStore('meta', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+          req.onblocked = () => reject(new Error('IndexedDB blocked'));
+        });
+      }
+
+      function createLocalPersistence() {
+        const read = () => {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(LS_KEY));
+            if (parsed && Array.isArray(parsed.files)) return parsed;
+          } catch {}
+          return { files: [], meta: null };
+        };
+        const write = (data) => {
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(data));
+          } catch (err) {
+            console.warn('ذخیره‌سازی محلی ناموفق بود (محدودیت حجم):', err);
+          }
+        };
+        return {
+          kind: 'localstorage',
+          async saveFile(file) {
+            const data = read();
+            data.files = data.files.filter(f => f.id !== file.id);
+            data.files.push(file);
+            write(data);
+          },
+          async saveFiles(files) {
+            if (!files.length) return;
+            const data = read();
+            const ids = new Set(files.map(f => f.id));
+            data.files = data.files.filter(f => !ids.has(f.id)).concat(files);
+            write(data);
+          },
+          async deleteFile(id) {
+            const data = read();
+            data.files = data.files.filter(f => f.id !== id);
+            write(data);
+          },
+          async deleteFiles(ids) {
+            const drop = new Set(ids);
+            const data = read();
+            data.files = data.files.filter(f => !drop.has(f.id));
+            write(data);
+          },
+          async clearFiles() {
+            const data = read();
+            data.files = [];
+            write(data);
+          },
+          async saveMeta(meta) {
+            const data = read();
+            data.meta = meta;
+            write(data);
+          },
+          async load() {
+            return read();
+          },
+        };
+      }
+
+      async function createPersistence() {
+        try {
+          const db = await openDb();
+          const run = (storeName, mode, action) => new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, mode);
+            const store = tx.objectStore(storeName);
+            let result;
+            try {
+              result = action(store);
+            } catch (err) {
+              reject(err);
+              return;
+            }
+            tx.oncomplete = () => resolve(result);
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+          const getAll = (storeName) => new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+          return {
+            kind: 'indexeddb',
+            saveFile(file) {
+              return run('files', 'readwrite', store => store.put(file));
+            },
+            saveFiles(files) {
+              return run('files', 'readwrite', store => {
+                for (const file of files) store.put(file);
+              });
+            },
+            deleteFile(id) {
+              return run('files', 'readwrite', store => store.delete(id));
+            },
+            deleteFiles(ids) {
+              return run('files', 'readwrite', store => {
+                for (const id of ids) store.delete(id);
+              });
+            },
+            clearFiles() {
+              return run('files', 'readwrite', store => store.clear());
+            },
+            saveMeta(meta) {
+              return run('meta', 'readwrite', store => store.put({ key: 'ui', value: meta }));
+            },
+            async load() {
+              const files = await getAll('files');
+              const metaRows = await getAll('meta');
+              const metaRow = metaRows.find(row => row.key === 'ui');
+              return { files, meta: metaRow ? metaRow.value : null };
+            },
+          };
+        } catch (err) {
+          console.warn('IndexedDB در دسترس نیست؛ ذخیره‌سازی روی localStorage:', err);
+          return createLocalPersistence();
+        }
+      }
+
+      function persistFile(file) {
+        if (!persistence) return;
+        persistence.saveFile(file).catch(err => console.warn('ذخیره فایل ناموفق بود:', err));
+      }
+
+      function persistFiles(files) {
+        if (!persistence || !files.length) return;
+        const task = typeof persistence.saveFiles === 'function'
+          ? persistence.saveFiles(files)
+          : Promise.allSettled(files.map(f => persistence.saveFile(f)));
+        Promise.resolve(task).catch(err => console.warn('ذخیره فایل‌های باز‌شده ناموفق بود:', err));
+      }
+
+      function persistRemove(id) {
+        if (!persistence) return;
+        persistence.deleteFile(id).catch(err => console.warn('حذف فایل ذخیره‌شده ناموفق بود:', err));
+      }
+
+      function persistRemoveMany(ids) {
+        if (!persistence || !ids.length) return;
+        const task = typeof persistence.deleteFiles === 'function'
+          ? persistence.deleteFiles(ids)
+          : Promise.allSettled(ids.map(id => persistence.deleteFile(id)));
+        Promise.resolve(task).catch(err => console.warn('حذف فایل‌های ذخیره‌شده ناموفق بود:', err));
+      }
+
+      function persistClear() {
+        if (!persistence) return;
+        persistence.clearFiles().catch(err => console.warn('پاک‌سازی فایل‌های ذخیره‌شده ناموفق بود:', err));
+      }
+
+      function persistMeta() {
+        if (!persistence) return;
+        persistence.saveMeta({ activeId: state.activeId, rawMode: state.rawMode })
+          .catch(err => console.warn('ذخیره وضعیت نشست ناموفق بود:', err));
+      }
+
+      async function restoreSession() {
+        if (!persistence) return;
+        try {
+          const { files, meta } = await persistence.load();
+          const valid = (Array.isArray(files) ? files : [])
+            .filter(f => f && f.id && typeof f.content === 'string' && typeof f.name === 'string')
+            .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+          if (!valid.length) return;
+          state.files = valid;
+          state.activeId = (meta && valid.some(f => f.id === meta.activeId))
+            ? meta.activeId
+            : valid[0].id;
+          state.rawMode = !!(meta && meta.rawMode);
+          renderRawToggleLabel();
+          renderFileList();
+          renderActiveFile();
+        } catch (err) {
+          console.warn('بازیابی نشست قبلی ناموفق بود:', err);
+        }
+      }
+
+      /* ---------- Selection → translation ---------- */
+      const TRANSLATE_TIMEOUT_MS = 15000;
+      const translateCache = new Map();
+      const translateState = { text: '', target: 'fa', result: '', pinned: false };
+      let translateRunId = 0;
+      let pendingSelection = null;
+      let selUpdateTimer = null;
+      let searchHighlights = [];
+
+      const selTranslateBtn = $('selTranslateBtn');
+      const translatePanel = $('translatePanel');
+      const translateBody = $('translateBody');
+      const translateTargetSelect = $('translateTargetSelect');
+
+      function detectSourceLang(text) {
+        const fa = (text.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) || []).length;
+        const en = (text.match(/[A-Za-z]/g) || []).length;
+        return fa >= en ? 'fa' : 'en';
+      }
+
+      function chunkText(text, size) {
+        if (text.length <= size) return text ? [text] : [];
+        const chunks = [];
+        let start = 0;
+        while (start < text.length) {
+          if (text.length - start <= size) {
+            chunks.push(text.slice(start));
+            break;
+          }
+          const limit = start + size;
+          const minCut = start + Math.floor(size * 0.45);
+          let cut = text.lastIndexOf('\n', limit - 1);
+          if (cut < minCut) {
+            const dot = text.lastIndexOf('. ', limit - 1);
+            if (dot >= minCut) cut = dot + 1;
+          }
+          if (cut < minCut) cut = text.lastIndexOf(' ', limit - 1);
+          const end = cut >= minCut ? cut + 1 : limit;
+          chunks.push(text.slice(start, end));
+          start = end;
+        }
+        return chunks;
+      }
+
+      const utf8Encoder = new TextEncoder();
+      function utf8Bytes(str) {
+        return utf8Encoder.encode(str).length;
+      }
+
+      function chunkTextLimited(text, maxChars, maxBytes = Infinity) {
+        if (text.length <= maxChars && utf8Bytes(text) <= maxBytes) return text ? [text] : [];
+        const chunks = [];
+        let start = 0;
+        while (start < text.length) {
+          let limit = Math.min(text.length, start + maxChars);
+          if (maxBytes !== Infinity) {
+            while (limit > start + 1 && utf8Bytes(text.slice(start, limit)) > maxBytes) limit--;
+            if (limit <= start) limit = Math.min(text.length, start + 1);
+          }
+          if (limit >= text.length) {
+            chunks.push(text.slice(start));
+            break;
+          }
+          const minCut = start + Math.max(1, Math.floor((limit - start) * 0.45));
+          let cut = text.lastIndexOf('\n', limit - 1);
+          if (cut < minCut) {
+            const dot = text.lastIndexOf('. ', limit - 1);
+            if (dot >= minCut) cut = dot + 1;
+          }
+          if (cut < minCut) cut = text.lastIndexOf(' ', limit - 1);
+          const end = cut >= minCut ? cut + 1 : limit;
+          chunks.push(text.slice(start, end));
+          start = end;
+        }
+        return chunks;
+      }
+
+      function splitEdgeWhitespace(chunk) {
+        const lead = chunk.match(/^\s*/)[0];
+        const rest = chunk.slice(lead.length);
+        const trail = rest.match(/\s*$/)[0];
+        return { lead, core: rest.slice(0, rest.length - trail.length), trail };
+      }
+
+      async function fetchWithTimeout(url, timeout = TRANSLATE_TIMEOUT_MS) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeout);
+        try {
+          return await fetch(url, { signal: ctrl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function translateGoogle(text, target) {
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
+          + encodeURIComponent(target) + '&dt=t&q=' + encodeURIComponent(text);
+        const res = await fetchWithTimeout(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('پاسخ نامعتبر');
+        const out = data[0].map(seg => (seg && seg[0]) || '').join('').trim();
+        if (!out) throw new Error('ترجمه خالی');
+        return out;
+      }
+
+      async function translateMyMemory(text, target) {
+        const source = target === 'fa' ? 'en' : target === 'en' ? 'fa' : 'Autodetect';
+        const parts = [];
+        for (const chunk of chunkTextLimited(text, 450, 450)) {
+          const { lead, core, trail } = splitEdgeWhitespace(chunk);
+          if (!core) {
+            parts.push(chunk);
+            continue;
+          }
+          const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(core)
+            + '&langpair=' + source + '|' + target;
+          const res = await fetchWithTimeout(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const out = data && data.responseData && data.responseData.translatedText;
+          if (!out || /MYMEMORY WARNING/i.test(out)) throw new Error('ترجمه‌ای برنگشت');
+          parts.push(lead + String(out).trim() + trail);
+        }
+        return parts.join('').trim();
+      }
+
+      async function translateText(text, target) {
+        const key = target + '\u0000' + text;
+        if (translateCache.has(key)) return translateCache.get(key);
+
+        const parts = [];
+        for (const chunk of chunkText(text, 1800)) {
+          const { lead, core, trail } = splitEdgeWhitespace(chunk);
+          if (!core) {
+            parts.push(chunk);
+            continue;
+          }
+          let translated = '';
+          try {
+            translated = await translateGoogle(core, target);
+          } catch (err) {
+            translated = await translateMyMemory(core, target);
+          }
+          parts.push(lead + translated.trim() + trail);
+        }
+        const result = parts.join('').trim();
+        translateCache.set(key, result);
+        if (translateCache.size > 600) {
+          translateCache.delete(translateCache.keys().next().value);
+        }
+        return result;
+      }
+
+      function positionFloating(el, rect) {
+        const pad = 8;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const anchorBottom = (rect.bottom ?? rect.top) || 0;
+        let left = rect.left + (rect.width || 0) / 2 - w / 2;
+        let top = anchorBottom + pad;
+        if (top + h > window.innerHeight - pad) top = rect.top - h - pad;
+        left = Math.min(Math.max(pad, left), window.innerWidth - w - pad);
+        top = Math.min(Math.max(pad, top), window.innerHeight - h - pad);
+        el.style.left = Math.round(left) + 'px';
+        el.style.top = Math.round(top) + 'px';
+      }
+
+      function getSelectionInfo() {
+        const raw = $('rawOutput');
+        if (document.activeElement === raw && !raw.hidden) {
+          const start = raw.selectionStart ?? 0;
+          const end = raw.selectionEnd ?? 0;
+          if (end > start) {
+            const text = raw.value.slice(start, end).replace(/\s+/g, ' ').trim();
+            if (text.length >= 2) {
+              const r = raw.getBoundingClientRect();
+              return {
+                text,
+                rect: { left: r.left + r.width / 2, top: r.top + 10, width: 0, height: 0, bottom: r.top + 10 },
+              };
+            }
+          }
+          return null;
+        }
+
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+        const range = sel.getRangeAt(0);
+        const container = $('markdownOutput');
+        if (!container.contains(range.commonAncestorContainer)) return null;
+        const text = sel.toString().replace(/\s+/g, ' ').trim();
+        if (text.length < 2) return null;
+        const rect = range.getBoundingClientRect();
+        if (!rect || (!rect.width && !rect.height)) return null;
+        return { text, rect };
+      }
+
+      const LANGS = [['fa','فارسی'],['en','English'],['ar','العربية'],['tr','Türkçe'],['fr','Français'],['de','Deutsch'],['es','Español'],['ru','Русский'],['zh-CN','中文'],['ja','日本語']];
+      function fillLangs(sel, withAuto) {
+        const rows = withAuto ? [['auto', 'خودکار (فارسی ↔ English)'], ...LANGS] : LANGS;
+        sel.replaceChildren(...rows.map(([v, l]) => {
+          const o = document.createElement('option');
+          o.value = v; o.textContent = l;
+          return o;
+        }));
+      }
+      function resolveTarget(text) {
+        const src = detectSourceLang(text), t = state.settings.trTarget;
+        if (t && t !== 'auto') return t === src ? (src === 'fa' ? 'en' : 'fa') : t;
+        return src === 'fa' ? 'en' : 'fa';
+      }
+      function clampPanel() {
+        if (translatePanel.hidden) return;
+        const pad = 8;
+        const rect = translatePanel.getBoundingClientRect();
+        const w = translatePanel.offsetWidth;
+        const h = translatePanel.offsetHeight;
+        let left = parseFloat(translatePanel.style.left);
+        let top = parseFloat(translatePanel.style.top);
+        if (!Number.isFinite(left)) left = rect.left;
+        if (!Number.isFinite(top)) top = rect.top;
+        const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+        const maxTop = Math.max(pad, window.innerHeight - h - pad);
+        left = Math.min(Math.max(pad, left), maxLeft);
+        top = Math.min(Math.max(pad, top), maxTop);
+        translatePanel.style.left = Math.round(left) + 'px';
+        translatePanel.style.top = Math.round(top) + 'px';
+      }
+
+      function initPanelDrag() {
+        const head = translatePanel.querySelector('.translate-head');
+        if (!head) return;
+        let drag = null;
+        const isControl = (target) =>
+          target instanceof Element && !!target.closest('button, select, input, textarea, a, option, label');
+        head.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (isControl(e.target) || translatePanel.hidden) return;
+          const rect = translatePanel.getBoundingClientRect();
+          const left = parseFloat(translatePanel.style.left);
+          const top = parseFloat(translatePanel.style.top);
+          drag = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            left: Number.isFinite(left) ? left : rect.left,
+            top: Number.isFinite(top) ? top : rect.top,
+          };
+          translatePanel.classList.add('is-dragging');
+          head.classList.add('is-dragging');
+          try { head.setPointerCapture(e.pointerId); } catch {}
+          e.preventDefault();
+        });
+        head.addEventListener('pointermove', (e) => {
+          if (!drag || e.pointerId !== drag.pointerId) return;
+          const pad = 8;
+          const w = translatePanel.offsetWidth;
+          const h = translatePanel.offsetHeight;
+          const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+          const maxTop = Math.max(pad, window.innerHeight - h - pad);
+          const left = Math.min(Math.max(pad, drag.left + e.clientX - drag.startX), maxLeft);
+          const top = Math.min(Math.max(pad, drag.top + e.clientY - drag.startY), maxTop);
+          translatePanel.style.left = Math.round(left) + 'px';
+          translatePanel.style.top = Math.round(top) + 'px';
+          e.preventDefault();
+        });
+        const endDrag = (e) => {
+          if (!drag) return;
+          if (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
+          const pointerId = drag.pointerId;
+          drag = null;
+          translatePanel.classList.remove('is-dragging');
+          head.classList.remove('is-dragging');
+          try {
+            if (head.hasPointerCapture(pointerId)) head.releasePointerCapture(pointerId);
+          } catch {}
+          clampPanel();
+        };
+        head.addEventListener('pointerup', endDrag);
+        head.addEventListener('pointercancel', endDrag);
+        head.addEventListener('lostpointercapture', (e) => {
+          if (drag && drag.pointerId === e.pointerId) endDrag(e);
+        });
+        window.addEventListener('blur', () => endDrag());
+      }
+
+      function updateSelectionButton() {
+        const mode = state.settings.trTrigger;
+        const info = mode === 'off' ? null : getSelectionInfo();
+        if (!info) {
+          selTranslateBtn.hidden = true;
+          pendingSelection = null;
+          return;
+        }
+        pendingSelection = info;
+        if (mode === 'auto') {
+          if (translatePanel.hidden || translateState.text !== info.text) openTranslatePanel(info);
+          return;
+        }
+        selTranslateBtn.hidden = false;
+        positionFloating(selTranslateBtn, info.rect);
+      }
+
+      function openTranslatePanel(info) {
+        selTranslateBtn.hidden = true;
+        translateState.text = info.text;
+        translateState.target = resolveTarget(info.text);
+        translateTargetSelect.value = translateState.target;
+        $('translateSrc').textContent = info.text;
+        translatePanel.hidden = false;
+        positionFloating(translatePanel, info.rect);
+        runTranslation();
+      }
+
+      async function runTranslation() {
+        const runId = ++translateRunId;
+        const target = translateState.target;
+        translateBody.className = 'translate-body is-loading';
+        translateBody.removeAttribute('dir');
+        translateBody.replaceChildren(...[88, 100, 62].map((w) => {
+          const d = document.createElement('div');
+          d.className = 'tr-skel';
+          d.style.width = w + '%';
+          return d;
+        }));
+        try {
+          const result = await translateText(translateState.text, target);
+          if (runId !== translateRunId) return;
+          translateState.result = result;
+          translateBody.className = 'translate-body';
+          translateBody.setAttribute('dir', 'auto');
+          translateBody.textContent = result;
+        } catch (err) {
+          if (runId !== translateRunId) return;
+          translateState.result = '';
+          translateBody.className = 'translate-body is-error';
+          const msg = document.createElement('span');
+          msg.textContent = 'ترجمه انجام نشد. اتصال اینترنت یا سرویس ترجمه را بررسی کنید.';
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn';
+          retry.append(makeIcon('refresh'), ' تلاش دوباره');
+          retry.addEventListener('click', runTranslation);
+          translateBody.replaceChildren(msg, retry);
+          console.warn('Translation failed:', err);
+        }
+        clampPanel();
+      }
+
+      /* ---------- Full-document translation ---------- */
+      const fullTr = { active: false, runId: 0, units: [], showOrig: false, target: 'fa' };
+      const TR_BATCH_CHARS = 1400;
+      const TR_BLOCK_SEL = 'h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,figcaption,summary,caption,blockquote,div,section,article,aside,header,footer,main,nav,figure,address,details,fieldset,legend,pre';
+      const TR_SKIP_SEL = 'script, style, noscript, template, svg, canvas, iframe, button, select, textarea, option, [aria-hidden="true"], [hidden], .copy-code-btn';
+      const TR_INLINE_KEEP = 'a, code, kbd, samp, img, input, br, button, select, textarea, video, audio, canvas, svg, iframe';
+
+      function isPlainTextExt(ext) {
+        return ['txt', 'log', 'text'].includes((ext || '').toLowerCase());
+      }
+
+      function extractBlockText(el) {
+        const parts = [];
+        const skipTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'CANVAS', 'BUTTON', 'SELECT', 'TEXTAREA', 'OPTION']);
+        const walk = (node) => {
+          for (const child of node.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+              parts.push(child.nodeValue);
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const tag = child.tagName;
+              if (tag === 'BR') parts.push(' ');
+              else if (skipTags.has(tag) || child.classList.contains('copy-code-btn')) continue;
+              else walk(child);
+            }
+          }
+        };
+        walk(el);
+        return parts.join('').replace(/\s+/g, ' ').trim();
+      }
+
+      function buildUnits(root, opts = {}) {
+        const units = [];
+        const addNodeUnits = (el) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p) continue;
+            if (p.closest('pre, code, kbd, samp')) continue;
+            if (p.closest(TR_SKIP_SEL)) continue;
+            if (p.closest(TR_BLOCK_SEL) !== el) continue;
+            const v = n.nodeValue;
+            if (!/\p{L}/u.test(v)) continue;
+            const text = v.trim().replace(/\s+/g, ' ');
+            units.push({
+              node: n,
+              orig: v,
+              text,
+              lead: v.match(/^\s*/)[0],
+              trail: v.match(/\s*$/)[0],
+            });
+          }
+        };
+
+        if (opts.includePlainPre) {
+          root.querySelectorAll('pre').forEach((pre) => {
+            const target = pre.querySelector('code') || pre;
+            const text = target.textContent.replace(/\r\n?/g, '\n').trim();
+            if (!/\p{L}/u.test(text)) return;
+            units.push({ el: target, orig: target.innerHTML, text, plain: true });
+          });
+        }
+
+        addNodeUnits(root);
+
+        root.querySelectorAll(TR_BLOCK_SEL).forEach((el) => {
+          if (el.closest('pre')) return;
+          if (el.closest(TR_SKIP_SEL)) return;
+          const hasNestedBlock = !!el.querySelector(TR_BLOCK_SEL);
+          if (hasNestedBlock) {
+            addNodeUnits(el);
+            return;
+          }
+          const text = extractBlockText(el);
+          if (!/\p{L}/u.test(text)) return;
+          if (el.querySelector(TR_INLINE_KEEP)) {
+            addNodeUnits(el);
+            return;
+          }
+          units.push({ el, orig: el.innerHTML, text });
+        });
+        return units;
+      }
+
+      function renderUnit(u) {
+        if (u.el) {
+          if (u.plain) {
+            if (fullTr.showOrig || u.out == null) u.el.innerHTML = u.orig;
+            else u.el.textContent = u.out;
+            return;
+          }
+          if (fullTr.showOrig || u.out == null) {
+            u.el.innerHTML = u.orig;
+            delete u.el.dataset.orig;
+            delete u.el.dataset.tr;
+          } else {
+            u.el.dataset.orig = u.text;
+            u.el.dataset.tr = '1';
+            u.el.textContent = u.out;
+          }
+          return;
+        }
+        u.node.nodeValue = fullTr.showOrig || u.out == null ? u.orig : u.lead + u.out + u.trail;
+      }
+
+      function applyUnit(u, out) {
+        u.out = out;
+        if (fullTr.showOrig) return;
+        renderUnit(u);
+      }
+
+      function setView() {
+        const out = $('markdownOutput');
+        const query = $('searchInput').value.trim();
+        restoreSearchHighlights();
+        fullTr.units.forEach(renderUnit);
+        out.classList.toggle('is-showing-original', fullTr.showOrig);
+        buildToc(out);
+        if (query && !state.rawMode) applySearch();
+      }
+
+      function resetUnitsToOriginal() {
+        const out = $('markdownOutput');
+        const query = $('searchInput').value.trim();
+        restoreSearchHighlights();
+        fullTr.showOrig = true;
+        fullTr.units.forEach((u) => { u.out = null; renderUnit(u); });
+        out.classList.remove('is-showing-original');
+        fullTr.showOrig = false;
+        if (query && !state.rawMode) applySearch();
+      }
+
+      function resetFullTranslation() {
+        fullTr.runId++;
+        fullTr.active = false;
+        fullTr.units = [];
+        fullTr.showOrig = false;
+        $('trStatus').hidden = true;
+        $('trToggleBtn').hidden = true;
+        $('trSpin').style.display = '';
+        $('trBarFill').style.width = '0%';
+        $('fullTranslateBtn').classList.remove('is-on');
+        $('markdownOutput').classList.remove('is-translating', 'is-showing-original');
+      }
+
+      function restoreFull() {
+        fullTr.runId++;
+        fullTr.showOrig = true;
+        setView();
+        resetFullTranslation();
+      }
+
+      function showFullNotice(message) {
+        fullTr.runId++;
+        fullTr.active = false;
+        fullTr.units = [];
+        fullTr.showOrig = false;
+        $('fullTranslateBtn').classList.remove('is-on');
+        $('markdownOutput').classList.remove('is-translating', 'is-showing-original');
+        $('trStatus').hidden = false;
+        $('trSpin').style.display = 'none';
+        $('trBarFill').style.width = '100%';
+        $('trToggleBtn').hidden = true;
+        $('trLabel').textContent = message;
+      }
+
+      async function mapConcurrent(items, limit, worker) {
+        const results = new Array(items.length);
+        let next = 0;
+        const run = async () => {
+          while (next < items.length) {
+            const index = next++;
+            results[index] = await worker(items[index], index);
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+        return results;
+      }
+
+      async function startFull(target) {
+        const out = $('markdownOutput');
+        if (state.rawMode || out.hidden || !state.activeId) return;
+        if (fullTr.active) {
+          fullTr.runId++;
+          resetUnitsToOriginal();
+          fullTr.showOrig = false;
+        } else {
+          $('searchInput').value = '';
+          applySearch();
+          const activeFile = state.files.find(f => f.id === state.activeId);
+          fullTr.units = buildUnits(out, { includePlainPre: isPlainTextExt(activeFile && activeFile.ext) });
+          if (!fullTr.units.length) {
+            showFullNotice('متنی برای ترجمه در این سند پیدا نشد');
+            return;
+          }
+          fullTr.active = true;
+          fullTr.showOrig = false;
+        }
+
+        target = target || resolveTarget(out.textContent.slice(0, 3000));
+        fullTr.target = target;
+        $('trDocTarget').value = target;
+        $('fullTranslateBtn').classList.add('is-on');
+        $('trStatus').hidden = false;
+        $('trToggleBtn').hidden = true;
+        $('trSpin').style.display = '';
+        $('trLabel').textContent = 'در حال ترجمه…';
+        $('trBarFill').style.width = '0%';
+        out.classList.add('is-translating');
+        out.classList.remove('is-showing-original');
+
+        const id = ++fullTr.runId, units = fullTr.units, total = units.length;
+        const setProg = (d) => {
+          $('trBarFill').style.width = (d / total * 100) + '%';
+          $('trLabel').textContent = `در حال ترجمه… ${d.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`;
+        };
+        let i = 0, failed = 0;
+        setProg(0);
+        while (i < total) {
+          if (id !== fullTr.runId) return;
+          let j = i;
+          if (units[i].plain) {
+            j = i + 1;
+          } else {
+            let len = 0;
+            while (j < total && !units[j].plain && (j === i || len + units[j].text.length + 1 <= TR_BATCH_CHARS)) {
+              len += units[j].text.length + 1;
+              j++;
+            }
+          }
+          const batch = units.slice(i, j);
+          let res = null;
+          try {
+            const translated = await translateText(batch.map(u => u.text).join('\n'), target);
+            if (id !== fullTr.runId) return;
+            const lines = translated.split('\n');
+            if (lines.length === batch.length) res = lines.map(s => s.trim());
+          } catch {}
+          if (id !== fullTr.runId) return;
+          if (!res) {
+            res = await mapConcurrent(batch, 4, async (u) => {
+              if (id !== fullTr.runId) return null;
+              try {
+                return (await translateText(u.text, target)).trim();
+              } catch {
+                return null;
+              }
+            });
+          }
+          if (id !== fullTr.runId) return;
+          const query = $('searchInput').value.trim();
+          if (query) restoreSearchHighlights();
+          batch.forEach((u, k) => {
+            const t = res[k] && res[k].trim();
+            if (t) applyUnit(u, t); else failed++;
+          });
+          if (query) applySearch();
+          i = j;
+          setProg(i);
+        }
+        out.classList.remove('is-translating');
+        buildToc(out);
+        $('trSpin').style.display = 'none';
+        $('trBarFill').style.width = '100%';
+        $('trToggleBtn').hidden = false;
+        $('trLabel').textContent = failed === total ? 'ترجمه انجام نشد؛ اتصال اینترنت را بررسی کنید'
+          : failed ? `ترجمه شد (${failed.toLocaleString('fa-IR')} بخش ناموفق)` : 'ترجمه کامل سند انجام شد';
+      }
+
+      function toggleFullTranslate() {
+        if (fullTr.active) restoreFull(); else startFull();
+      }
+
+      function initSelectionTranslate() {
+        fillLangs(translateTargetSelect, false);
+        fillLangs($('trTargetSelect'), true);
+        fillLangs($('trDocTarget'), false);
+        initPanelDrag();
+
+        selTranslateBtn.addEventListener('mousedown', (e) => e.preventDefault());
+        selTranslateBtn.addEventListener('click', () => {
+          if (pendingSelection) openTranslatePanel(pendingSelection);
+        });
+        translateTargetSelect.addEventListener('change', () => {
+          translateState.target = translateTargetSelect.value;
+          if (translateState.text) runTranslation();
+        });
+        $('translateCopyBtn').addEventListener('click', async () => {
+          if (!translateState.result) return;
+          const btn = $('translateCopyBtn');
+          try {
+            await navigator.clipboard.writeText(translateState.result);
+            btn.innerHTML = iconHTML('check');
+            setTimeout(() => { btn.innerHTML = iconHTML('copy'); }, 1400);
+          } catch {}
+        });
+        $('translatePinBtn').addEventListener('click', () => {
+          translateState.pinned = !translateState.pinned;
+          translatePanel.classList.toggle('is-pinned', translateState.pinned);
+          $('translatePinBtn').setAttribute('aria-pressed', String(translateState.pinned));
+        });
+        $('translateSpeakBtn').addEventListener('click', () => {
+          if (!translateState.result || !window.speechSynthesis) return;
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(translateState.result);
+          u.lang = translateState.target;
+          speechSynthesis.speak(u);
+        });
+        $('translateCloseBtn').addEventListener('click', () => {
+          translatePanel.hidden = true;
+          window.speechSynthesis?.cancel();
+        });
+
+        $('fullTranslateBtn').addEventListener('click', toggleFullTranslate);
+        $('trCloseBtn').addEventListener('click', restoreFull);
+        $('trDocTarget').addEventListener('change', (e) => startFull(e.target.value));
+        $('trToggleBtn').addEventListener('click', () => { fullTr.showOrig = !fullTr.showOrig; setView(); });
+
+        const sw = $('accentSwatches');
+        ['', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#16a34a', '#0d9488', '#ca8a04'].forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch';
+          b.dataset.color = c;
+          b.style.background = c || 'linear-gradient(135deg, var(--surface-alt) 50%, var(--border) 50%)';
+          b.title = c || 'پیش‌فرض تم';
+          b.setAttribute('aria-label', b.title);
+          b.addEventListener('click', () => { state.settings.accent = c; saveSettings(); applySettings(); });
+          sw.appendChild(b);
+        });
+
+        document.addEventListener('selectionchange', () => {
+          clearTimeout(selUpdateTimer);
+          selUpdateTimer = setTimeout(updateSelectionButton, state.settings.trTrigger === 'auto' ? 550 : 160);
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (translatePanel.hidden || translateState.pinned) return;
+          if (translatePanel.contains(e.target) || selTranslateBtn.contains(e.target)) return;
+          translatePanel.hidden = true;
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            translatePanel.hidden = true;
+            selTranslateBtn.hidden = true;
+          } else if (e.altKey && e.code === 'KeyT') {
+            e.preventDefault();
+            if (pendingSelection) openTranslatePanel(pendingSelection); else toggleFullTranslate();
+          } else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) {
+            e.preventDefault();
+            $('searchInput').focus();
+          }
+        });
+        window.addEventListener('scroll', () => { selTranslateBtn.hidden = true; }, { passive: true });
+        window.addEventListener('resize', () => {
+          selTranslateBtn.hidden = true;
+          if (!translatePanel.hidden) {
+            if (!translateState.pinned) translatePanel.hidden = true;
+            else clampPanel();
+          }
+        });
+        applySettings();
+      }
+
+      const state = {
+        files: [], // { id, name, content, ext, folder?, path? }
+        activeId: null,
+        rawMode: false,
+        collapsedFolders: new Set(),
+        customFontName: null,
+        settings: {
+          scheme: 'system',
+          preset: 'default',
+          fontFa: '"Vazirmatn", sans-serif',
+          fontEn: '"Inter", system-ui, sans-serif',
+          fontMono: '"JetBrains Mono", monospace',
+          dir: 'auto',
+          align: 'start',
+          fontSize: 17,
+          lineHeight: 1.85,
+          paraSpacing: 1.15,
+          contentWidth: 78,
+          headingScale: 1,
+          accent: '', radius: 12, motion: 'system', autoHideBar: false, wrapCode: false,
+          trTarget: 'auto', trTrigger: 'button', trBilingual: false,
+          customColors: {
+            bg: '#f8fafc',
+            surface: '#ffffff',
+            text: '#0f172a',
+            accent: '#2563eb',
+            codeBg: '#0f172a',
+            codeText: '#e2e8f0',
+          }
+        }
+      };
+
+      const DEFAULT_SETTINGS = JSON.parse(JSON.stringify(state.settings));
+
+      // Load persisted settings
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem('mdr-settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.settings = {
+              ...DEFAULT_SETTINGS,
+              ...parsed,
+              customColors: { ...DEFAULT_SETTINGS.customColors, ...(parsed.customColors || {}) }
+            };
+          }
+          const scheme = localStorage.getItem('mdr-color-scheme');
+          state.settings.scheme = (scheme === 'light' || scheme === 'dark') ? scheme : 'system';
+        } catch {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem('mdr-settings', JSON.stringify(state.settings));
+          if (state.settings.scheme === 'system') {
+            localStorage.removeItem('mdr-color-scheme');
+          } else {
+            localStorage.setItem('mdr-color-scheme', state.settings.scheme);
+          }
+        } catch {}
+      }
+
+      function applySettings() {
+        const s = state.settings;
+
+        // Color scheme meta
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        meta.content = s.scheme === 'system' ? 'light dark' : s.scheme;
+
+        // Preset
+        if (s.preset && s.preset !== 'default' && s.preset !== 'custom') {
+          root.setAttribute('data-preset', s.preset);
+        } else {
+          root.removeAttribute('data-preset');
+        }
+
+        // Custom colors override
+        if (s.preset === 'custom') {
+          root.style.setProperty('--bg', s.customColors.bg);
+          root.style.setProperty('--surface', s.customColors.surface);
+          root.style.setProperty('--surface-alt', s.customColors.bg);
+          root.style.setProperty('--text', s.customColors.text);
+          root.style.setProperty('--accent', s.customColors.accent);
+          root.style.setProperty('--code-bg', s.customColors.codeBg);
+          root.style.setProperty('--code-text', s.customColors.codeText);
+        } else {
+          ['--bg', '--surface', '--surface-alt', '--text', '--accent', '--code-bg', '--code-text']
+            .forEach(v => root.style.removeProperty(v));
+        }
+
+        // Accent override, radius, motion, behavior
+        if (s.accent && s.preset !== 'custom') {
+          root.style.setProperty('--accent', s.accent);
+          root.style.setProperty('--accent-soft', `color-mix(in srgb, ${s.accent} 14%, transparent)`);
+        } else {
+          root.style.removeProperty('--accent-soft');
+        }
+        root.style.setProperty('--radius', s.radius + 'px');
+        root.dataset.motion = s.motion;
+        root.dataset.wrap = s.wrapCode ? '1' : '0';
+        $('markdownOutput').classList.toggle('is-bilingual', !!s.trBilingual);
+
+        // Fonts: strip generic fallbacks from Latin font so they don't intercept Persian glyphs before --font-fa
+        const faFont = state.customFontName ? `"${state.customFontName}", ${s.fontFa}` : s.fontFa;
+        const enNamed = s.fontEn
+          .split(',')
+          .map(f => f.trim())
+          .filter(f => f && !/^(system-ui|-apple-system|sans-serif|serif)$/i.test(f));
+        const bodyFont = state.customFontName
+          ? `"${state.customFontName}", ${[...enNamed, s.fontFa].join(', ')}`
+          : [...enNamed, faFont].join(', ');
+        root.style.setProperty('--font-fa', faFont);
+        root.style.setProperty('--font-en', s.fontEn);
+        root.style.setProperty('--font-body', bodyFont);
+        root.style.setProperty('--font-mono', s.fontMono);
+
+        // Typography
+        root.style.setProperty('--font-size', s.fontSize + 'px');
+        root.style.setProperty('--line-height', s.lineHeight);
+        root.style.setProperty('--para-spacing', s.paraSpacing + 'em');
+        root.style.setProperty('--content-width', s.contentWidth >= 138 ? '100%' : s.contentWidth + 'ch');
+        root.style.setProperty('--text-align', s.align);
+        root.style.setProperty('--heading-scale', s.headingScale);
+
+        // Sync UI controls
+        $('presetSelect').value = s.preset;
+        $('fontFaSelect').value = s.fontFa;
+        $('fontEnSelect').value = s.fontEn;
+        $('fontMonoSelect').value = s.fontMono;
+        $('alignSelect').value = s.align;
+        $('fontSizeRange').value = s.fontSize;
+        $('fontSizeVal').textContent = s.fontSize + 'px';
+        $('lineHeightRange').value = s.lineHeight;
+        $('lineHeightVal').textContent = s.lineHeight;
+        $('paraSpacingRange').value = s.paraSpacing;
+        $('paraSpacingVal').textContent = s.paraSpacing + 'em';
+        $('widthRange').value = s.contentWidth;
+        $('widthVal').textContent = s.contentWidth >= 138 ? 'تمام‌عرض' : s.contentWidth + 'ch';
+        $('headingScaleRange').value = s.headingScale;
+        $('headingScaleVal').textContent = s.headingScale;
+
+        $('colorBg').value = s.customColors.bg;
+        $('colorSurface').value = s.customColors.surface;
+        $('colorText').value = s.customColors.text;
+        $('colorAccent').value = s.customColors.accent;
+        $('colorCodeBg').value = s.customColors.codeBg;
+        $('colorCodeText').value = s.customColors.codeText;
+        $('trTargetSelect').value = s.trTarget;
+        $('trTriggerSelect').value = s.trTrigger;
+        $('trBilingualChk').checked = !!s.trBilingual;
+        $('motionSelect').value = s.motion;
+        $('radiusRange').value = s.radius;
+        $('radiusVal').textContent = s.radius + 'px';
+        $('autoHideChk').checked = !!s.autoHideBar;
+        $('wrapCodeChk').checked = !!s.wrapCode;
+        document.querySelectorAll('#accentSwatches .swatch').forEach(b => b.classList.toggle('is-active', b.dataset.color === (s.accent || '')));
+
+        document.querySelectorAll('#schemeSegmented button').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.scheme === s.scheme);
+        });
+        document.querySelectorAll('#dirSegmented button').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.dir === s.dir);
+        });
+
+        applyDirection();
+      }
+
+      function detectDirection(text) {
+        const rtlMatch = (text.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) || []).length;
+        const ltrMatch = (text.match(/[A-Za-z]/g) || []).length;
+        return rtlMatch >= ltrMatch * 0.25 ? 'rtl' : 'ltr';
+      }
+
+      function applyDirection() {
+        const active = state.files.find(f => f.id === state.activeId);
+        const out = $('markdownOutput');
+        if (state.settings.dir === 'auto') {
+          out.dir = active ? detectDirection(active.content.slice(0, 2000)) : 'rtl';
+        } else {
+          out.dir = state.settings.dir;
+        }
+      }
+
+      // Built-in minimal Markdown fallback if offline
+      function fallbackMarkdown(md) {
+        const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const lines = md.replace(/\r\n/g, '\n').split('\n');
+        let html = '', inCode = false, inUl = false, inOl = false;
+
+        const closeLists = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        };
+
+        const inline = (t) => esc(t)
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+        const splitTableRow = (line) => {
+          let s = line.trim();
+          if (s.startsWith('|')) s = s.slice(1);
+          if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+          const cells = [];
+          let cur = '';
+          for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (ch === '\\' && s[i + 1] === '|') { cur += '|'; i++; }
+            else if (ch === '|') { cells.push(cur.trim()); cur = ''; }
+            else cur += ch;
+          }
+          cells.push(cur.trim());
+          return cells;
+        };
+        const isTableDelimiter = (line) => {
+          if (!line.includes('|') || !line.includes('-')) return false;
+          const cells = splitTableRow(line);
+          return cells.length > 0 && cells.every(c => /^:?-+:?$/.test(c));
+        };
+        const tableAlign = (cell) => {
+          const left = cell.startsWith(':');
+          const right = cell.endsWith(':');
+          if (left && right) return 'center';
+          if (right) return 'right';
+          if (left) return 'left';
+          return '';
+        };
+
+        for (let li = 0; li < lines.length; li++) {
+          const line = lines[li];
+          if (line.trim().startsWith('```')) {
+            closeLists();
+            if (!inCode) { html += '<pre><code>'; inCode = true; }
+            else { html += '</code></pre>'; inCode = false; }
+            continue;
+          }
+          if (inCode) { html += esc(line) + '\n'; continue; }
+          if (/^---+$/.test(line.trim())) { closeLists(); html += '<hr>'; continue; }
+          const h = line.match(/^(#{1,6})\s+(.+)$/);
+          if (h) { closeLists(); html += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; continue; }
+          const bq = line.match(/^>\s?(.*)$/);
+          if (bq) { closeLists(); html += `<blockquote><p>${inline(bq[1])}</p></blockquote>`; continue; }
+          const ul = line.match(/^\s*[-*]\s+(.+)$/);
+          if (ul) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${inline(ul[1])}</li>`;
+            continue;
+          }
+          const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+          if (ol) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${inline(ol[1])}</li>`;
+            continue;
+          }
+          if (line.includes('|') && li + 1 < lines.length && isTableDelimiter(lines[li + 1])) {
+            const headers = splitTableRow(line);
+            const aligns = splitTableRow(lines[li + 1]).map(tableAlign);
+            if (headers.length === aligns.length) {
+              closeLists();
+              const cellAttr = (i) => aligns[i] ? ` align="${aligns[i]}"` : '';
+              let table = '<table><thead><tr>' + headers.map((c, i) => `<th${cellAttr(i)}>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+              li += 2;
+              while (li < lines.length && lines[li].trim() && lines[li].includes('|')) {
+                const cells = splitTableRow(lines[li]);
+                table += '<tr>' + headers.map((_, i) => `<td${cellAttr(i)}>${inline(cells[i] ?? '')}</td>`).join('') + '</tr>';
+                li++;
+              }
+              table += '</tbody></table>';
+              html += table;
+              li--;
+              continue;
+            }
+          }
+          closeLists();
+          if (line.trim()) html += `<p>${inline(line)}</p>`;
+        }
+        closeLists();
+        if (inCode) html += '</code></pre>';
+        return html;
+      }
+
+      // CSV/TSV parser to HTML table
+      function csvToTableHtml(text, delimiter) {
+        const rows = [];
+        let row = [], cur = '', inQ = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQ) {
+            if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else cur += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === delimiter) { row.push(cur); cur = ''; }
+            else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && text[i + 1] === '\n') i++;
+              row.push(cur); rows.push(row); row = []; cur = '';
+            } else cur += ch;
+          }
+        }
+        if (cur || row.length) { row.push(cur); rows.push(row); }
+        if (!rows.length) return '<p>فایل خالی است.</p>';
+        const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        let html = '<table><thead><tr>' + rows[0].map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>';
+        for (const r of rows.slice(1)) {
+          html += '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>';
+        }
+        return html + '</tbody></table>';
+      }
+
+      // Safe HTML insertion using native Sanitizer API or DOMPurify fallback
+      function safeSetHTML(el, unsafeHtml) {
+        if ('setHTML' in Element.prototype && !window.DOMPurify) {
+          el.setHTML(unsafeHtml);
+        } else if (window.DOMPurify) {
+          el.innerHTML = window.DOMPurify.sanitize(unsafeHtml, {
+            ADD_ATTR: ['target', 'rel', 'dir', 'type', 'checked', 'disabled']
+          });
+        } else {
+          // Offline safe fallback: parse via DOMParser & strip scripts/handlers
+          const doc = new DOMParser().parseFromString(unsafeHtml, 'text/html');
+          doc.querySelectorAll('script, iframe, object, embed, style').forEach(n => n.remove());
+          doc.querySelectorAll('*').forEach(n => {
+            for (const attr of [...n.attributes]) {
+              if (attr.name.startsWith('on') || (attr.name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+                n.removeAttribute(attr.name);
+              }
+            }
+          });
+          el.replaceChildren(...doc.body.childNodes);
+        }
+      }
+
+      // True when the active markdown was rendered by the lightweight fallback
+      // because marked.js had not loaded yet (e.g. during session restore on refresh).
+      let renderedWithFallback = false;
+
+      function renderActiveFile() {
+        const file = state.files.find(f => f.id === state.activeId);
+        const dropzone = $('dropzone');
+        const docCard = $('docCard');
+        restoreSearchHighlights();
+        resetFullTranslation();
+        renderedWithFallback = false;
+
+        if (!file) {
+          dropzone.hidden = false;
+          docCard.classList.remove('is-visible');
+          $('tocList').innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">تیترهای سند اینجا نمایش داده می‌شوند</li>';
+          return;
+        }
+
+        dropzone.hidden = true;
+        docCard.classList.add('is-visible');
+
+        const words = file.content.trim().split(/\s+/).filter(Boolean).length;
+        const lines = file.content.split(/\r?\n/).length;
+        const readMin = Math.max(1, Math.round(words / 200));
+        const displayPath = file.folder ? `${file.folder}/${file.path || file.name}` : file.name;
+        $('docFileName').replaceChildren(makeIcon('file-text'), document.createTextNode(' ' + displayPath));
+        $('docFileName').title = displayPath;
+        $('docStats').textContent = `${lines.toLocaleString('fa-IR')} خط · ${words.toLocaleString('fa-IR')} کلمه · حدود ${readMin.toLocaleString('fa-IR')} دقیقه مطالعه`;
+
+        const mdOut = $('markdownOutput');
+        const rawOut = $('rawOutput');
+        rawOut.value = file.content;
+
+        if (state.rawMode) {
+          mdOut.hidden = true;
+          rawOut.hidden = false;
+          return;
+        }
+        mdOut.hidden = false;
+        rawOut.hidden = true;
+
+        const ext = file.ext.toLowerCase();
+        let html = '';
+
+        if (ext === 'md' || ext === 'markdown') {
+          if (window.marked) {
+            window.marked.setOptions({ gfm: true, breaks: false });
+            html = window.marked.parse(file.content);
+          } else {
+            html = fallbackMarkdown(file.content);
+            renderedWithFallback = true;
+          }
+        } else if (ext === 'csv' || ext === 'tsv') {
+          html = csvToTableHtml(file.content, ext === 'tsv' ? '\t' : ',');
+        } else if (ext === 'json') {
+          let pretty = file.content;
+          try { pretty = JSON.stringify(JSON.parse(file.content), null, 2); } catch {}
+          const esc = pretty.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+          html = `<pre><code class="language-json">${esc}</code></pre>`;
+        } else if (ext === 'html' || ext === 'htm') {
+          html = file.content;
+        } else {
+          const esc = file.content.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+          const lang = ['js', 'py', 'sh', 'css', 'xml', 'yaml', 'yml'].includes(ext) ? `language-${ext}` : 'language-plaintext';
+          html = `<pre><code class="${lang}">${esc}</code></pre>`;
+        }
+
+        safeSetHTML(mdOut, html);
+        applyDirection();
+        enhanceRenderedDom(mdOut);
+        buildToc(mdOut);
+        applySearch();
+        mdOut.classList.remove('is-entering');
+        void mdOut.offsetWidth;
+        [...mdOut.children].slice(0, 14).forEach((c, i) => { c.style.animationDelay = (i * 35) + 'ms'; });
+        mdOut.classList.add('is-entering');
+      }
+
+      function enhanceRenderedDom(container) {
+        // Syntax highlight + Copy button + .code-wrap
+        container.querySelectorAll('pre').forEach((pre) => {
+          const code = pre.querySelector('code');
+          if (code && window.hljs) {
+            window.hljs.highlightElement(code);
+          }
+          const wrap = document.createElement('div');
+          wrap.className = 'code-wrap';
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-code-btn';
+          btn.innerHTML = iconHTML('copy') + ' کپی';
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(pre.innerText);
+              btn.innerHTML = iconHTML('check') + ' کپی شد';
+              setTimeout(() => { btn.innerHTML = iconHTML('copy') + ' کپی'; }, 1500);
+            } catch {}
+          });
+          wrap.appendChild(btn);
+        });
+
+        // Wrap tables for responsive sticky scrolling
+        container.querySelectorAll('table').forEach((tbl) => {
+          if (tbl.parentElement?.classList.contains('table-wrapper')) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'table-wrapper';
+          wrapper.tabIndex = 0;
+          wrapper.setAttribute('role', 'region');
+          wrapper.setAttribute('aria-label', 'جدول داده');
+          tbl.parentNode.insertBefore(wrapper, tbl);
+          wrapper.appendChild(tbl);
+        });
+
+        // External links open safely
+        container.querySelectorAll('a[href^="http"]').forEach((a) => {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+      }
+
+      function buildToc(container) {
+        const tocList = $('tocList');
+        const headings = container.querySelectorAll('h1, h2, h3, h4');
+        if (!headings.length) {
+          tocList.innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">تیتر پیدا نشد</li>';
+          return;
+        }
+        tocList.innerHTML = '';
+        headings.forEach((h, i) => {
+          if (!h.id) h.id = `heading-${i}`;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'toc-link';
+          a.href = `#${h.id}`;
+          a.dataset.level = h.tagName.slice(1);
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+      }
+
+      function buildFileItem(f) {
+        const li = document.createElement('li');
+        li.className = 'file-item' + (f.id === state.activeId ? ' is-active' : '');
+        li.title = f.folder ? `${f.folder}/${f.path || f.name}` : f.name;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'file-item-name';
+        nameSpan.textContent = f.path || f.name;
+        li.appendChild(nameSpan);
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'file-remove';
+        rm.title = 'بستن فایل';
+        rm.setAttribute('aria-label', `بستن ${f.name}`);
+        rm.appendChild(makeIcon('x'));
+        rm.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeFilesByIds([f.id]);
+        });
+        li.appendChild(rm);
+
+        li.addEventListener('click', () => {
+          state.activeId = f.id;
+          persistMeta();
+          renderFileList();
+          renderActiveFile();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        return li;
+      }
+
+      function removeFilesByIds(ids) {
+        if (!ids.length) return;
+        const drop = new Set(ids);
+        const activeRemoved = drop.has(state.activeId);
+        state.files = state.files.filter(x => !drop.has(x.id));
+        if (activeRemoved) state.activeId = state.files[0]?.id ?? null;
+        persistRemoveMany(ids);
+        persistMeta();
+        renderFileList();
+        renderActiveFile();
+      }
+
+      function removeFolder(folder) {
+        const ids = state.files.filter(f => f.folder === folder).map(f => f.id);
+        state.collapsedFolders.delete(folder);
+        removeFilesByIds(ids);
+      }
+
+      function buildFolderGroup(folder) {
+        const li = document.createElement('li');
+        li.className = 'folder-group';
+        const details = document.createElement('details');
+        details.open = !state.collapsedFolders.has(folder);
+        details.addEventListener('toggle', () => {
+          if (details.open) state.collapsedFolders.delete(folder);
+          else state.collapsedFolders.add(folder);
+        });
+
+        const summary = document.createElement('summary');
+        summary.appendChild(makeIcon('chevron-down', 'icon folder-chevron'));
+        summary.appendChild(makeIcon('folder', 'icon folder-icon'));
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'folder-name';
+        nameSpan.textContent = folder;
+        nameSpan.title = folder;
+        summary.appendChild(nameSpan);
+
+        const count = document.createElement('span');
+        count.className = 'folder-count';
+        summary.appendChild(count);
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'file-remove';
+        rm.title = 'بستن همه فایل‌های این پوشه';
+        rm.setAttribute('aria-label', `بستن فایل‌های پوشه ${folder}`);
+        rm.appendChild(makeIcon('x'));
+        rm.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          removeFolder(folder);
+        });
+        summary.appendChild(rm);
+
+        const files = document.createElement('ul');
+        files.className = 'folder-files';
+        details.appendChild(summary);
+        details.appendChild(files);
+        li.appendChild(details);
+        return { li, files, count };
+      }
+
+      function renderFileList() {
+        const list = $('fileList');
+        if (!state.files.length) {
+          list.innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">هنوز فایلی باز نشده است</li>';
+          return;
+        }
+        list.innerHTML = '';
+        const groups = new Map();
+        for (const f of state.files) {
+          if (!f.folder) {
+            list.appendChild(buildFileItem(f));
+            continue;
+          }
+          let group = groups.get(f.folder);
+          if (!group) {
+            group = buildFolderGroup(f.folder);
+            groups.set(f.folder, group);
+            list.appendChild(group.li);
+          }
+          group.files.appendChild(buildFileItem(f));
+          group.count.textContent = group.files.children.length.toLocaleString('fa-IR');
+        }
+      }
+
+      function addDocument(name, content, meta = {}) {
+        const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : 'txt';
+        const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const file = { id, name, content, ext, addedAt: Date.now() };
+        if (meta.folder) file.folder = meta.folder;
+        if (meta.path) file.path = meta.path;
+        state.files.unshift(file);
+        state.activeId = id;
+        persistFile(file);
+        persistMeta();
+        renderFileList();
+        renderActiveFile();
+      }
+
+      async function handleFiles(fileList) {
+        for (const file of fileList) {
+          try {
+            const text = await file.text();
+            addDocument(file.name, text);
+          } catch {}
+        }
+      }
+
+      /* ---------- Folder import ---------- */
+      const SUPPORTED_EXTS = new Set([
+        'md', 'markdown', 'txt', 'log', 'json', 'csv', 'tsv', 'yaml', 'yml', 'xml', 'html', 'htm', 'css', 'js', 'py', 'sh'
+      ]);
+      const IGNORED_DIRS = new Set(['.git', '.hg', '.svn', 'node_modules', '__pycache__', '.idea', '.vscode']);
+      const FOLDER_IMPORT_MAX_FILES = 1000;
+      const FOLDER_SCAN_MAX_FILES = 5000;
+      const FOLDER_IMPORT_MAX_BYTES = 4 * 1024 * 1024;
+      const FOLDER_READ_CONCURRENCY = 12;
+      const FOLDER_MAX_DEPTH = 16;
+
+      let toastTimer = 0;
+      function showToast(message, duration = 4500) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('is-shown');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-shown'), duration);
+      }
+
+      function extOf(name) {
+        const base = String(name).split('/').pop() || '';
+        const dot = base.lastIndexOf('.');
+        return dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+      }
+
+      function isSupportedName(name) {
+        return SUPPORTED_EXTS.has(extOf(name));
+      }
+
+      function splitRelativePath(relPath) {
+        const segments = String(relPath).replace(/\\/g, '/').split('/').filter(Boolean);
+        if (segments.length <= 1) return { folder: '', path: segments[0] || '' };
+        return { folder: segments[0], path: segments.slice(1).join('/') };
+      }
+
+      function pathHasIgnoredDir(relPath) {
+        return String(relPath).replace(/\\/g, '/').split('/').some(seg => IGNORED_DIRS.has(seg));
+      }
+
+      function candidatesFromFileList(fileList) {
+        const out = [];
+        for (const file of fileList) {
+          const rel = file.webkitRelativePath || file.name;
+          if (!isSupportedName(rel) || pathHasIgnoredDir(rel)) continue;
+          const { folder, path } = splitRelativePath(rel);
+          out.push({ file, folder, path });
+        }
+        return out;
+      }
+
+      function readAllDirectoryEntries(reader) {
+        return new Promise((resolve, reject) => {
+          const all = [];
+          const step = () => {
+            reader.readEntries(batch => {
+              if (!batch.length) { resolve(all); return; }
+              for (const entry of batch) all.push(entry);
+              step();
+            }, reject);
+          };
+          step();
+        });
+      }
+
+      async function walkDroppedEntry(entry, out, depth = 0) {
+        if (!entry || out.length >= FOLDER_SCAN_MAX_FILES) return;
+        if (entry.isFile) {
+          if (!isSupportedName(entry.name)) return;
+          const rel = entry.fullPath || entry.name;
+          if (pathHasIgnoredDir(rel)) return;
+          try {
+            const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+            const { folder, path } = splitRelativePath(rel);
+            out.push({ file, folder, path });
+          } catch {}
+          return;
+        }
+        if (!entry.isDirectory) return;
+        if (IGNORED_DIRS.has(entry.name) || depth > FOLDER_MAX_DEPTH) return;
+        let children = [];
+        try {
+          children = await readAllDirectoryEntries(entry.createReader());
+        } catch {
+          return;
+        }
+        for (const child of children) {
+          if (out.length >= FOLDER_SCAN_MAX_FILES) return;
+          await walkDroppedEntry(child, out, depth + 1);
+        }
+      }
+
+      function folderImportMessage(stats) {
+        const fa = (n) => n.toLocaleString('fa-IR');
+        const parts = [];
+        if (stats.folderNames.size === 1) {
+          parts.push(`پوشه «${[...stats.folderNames][0]}»: ${fa(stats.added)} فایل باز شد`);
+        } else {
+          parts.push(`${fa(stats.added)} فایل باز شد`);
+        }
+        if (stats.skippedLarge) parts.push(`${fa(stats.skippedLarge)} فایل بزرگ‌تر از ${fa(Math.round(FOLDER_IMPORT_MAX_BYTES / (1024 * 1024)))} مگابایت نادیده گرفته شد`);
+        if (stats.skippedOverflow) parts.push(`${fa(stats.skippedOverflow)} فایل بیش از سقف ${fa(FOLDER_IMPORT_MAX_FILES)} فایل نادیده گرفته شد`);
+        if (stats.failed) parts.push(`خواندن ${fa(stats.failed)} فایل ناموفق بود`);
+        return parts.join(' · ');
+      }
+
+      async function importFolderCandidates(candidates) {
+        const accepted = [];
+        const stats = { added: 0, skippedLarge: 0, skippedOverflow: 0, failed: 0, folderNames: new Set() };
+        for (const c of candidates) {
+          if (!c.path || !isSupportedName(c.path)) continue;
+          if (c.file.size > FOLDER_IMPORT_MAX_BYTES) { stats.skippedLarge++; continue; }
+          if (accepted.length >= FOLDER_IMPORT_MAX_FILES) { stats.skippedOverflow++; continue; }
+          accepted.push(c);
+        }
+        if (!accepted.length) {
+          showToast('فایل قابل‌نمایشی در پوشه انتخاب‌شده پیدا نشد.', 5000);
+          return;
+        }
+        showToast(`در حال خواندن ${accepted.length.toLocaleString('fa-IR')} فایل…`, 30000);
+
+        const docs = [];
+        for (let i = 0; i < accepted.length; i += FOLDER_READ_CONCURRENCY) {
+          const batch = accepted.slice(i, i + FOLDER_READ_CONCURRENCY);
+          const results = await Promise.allSettled(batch.map(async (c) => ({ c, text: await c.file.text() })));
+          for (const r of results) {
+            if (r.status === 'fulfilled') docs.push(r.value);
+            else stats.failed++;
+          }
+        }
+        if (!docs.length) {
+          showToast('خواندن فایل‌های پوشه ناموفق بود.', 5000);
+          return;
+        }
+
+        docs.sort((a, b) => {
+          const ka = `${a.c.folder}/${a.c.path}`;
+          const kb = `${b.c.folder}/${b.c.path}`;
+          return ka.localeCompare(kb, undefined, { numeric: true, sensitivity: 'base' });
+        });
+
+        const now = Date.now();
+        const added = docs.map(({ c, text }, idx) => {
+          const base = (c.path || c.file.name).split('/').pop() || c.file.name;
+          if (c.folder) stats.folderNames.add(c.folder);
+          return {
+            id: `${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            name: base,
+            content: text,
+            ext: extOf(base),
+            addedAt: now - idx,
+            folder: c.folder,
+            path: c.path,
+          };
+        });
+
+        state.files = [...added, ...state.files];
+        state.activeId = added[0].id;
+        stats.added = added.length;
+        persistFiles(added);
+        persistMeta();
+        renderFileList();
+        renderActiveFile();
+        showToast(folderImportMessage(stats), 6000);
+      }
+
+      async function handleFolderInput(fileList) {
+        await importFolderCandidates(candidatesFromFileList(fileList));
+      }
+
+      // Search highlighting (keeps original text nodes in place so full-translation refs stay valid)
+      function restoreSearchHighlights() {
+        for (let i = searchHighlights.length - 1; i >= 0; i--) {
+          const h = searchHighlights[i];
+          for (const n of h.added) {
+            if (n.parentNode) n.parentNode.removeChild(n);
+          }
+          if (h.node.isConnected) h.node.nodeValue = h.orig;
+        }
+        searchHighlights = [];
+      }
+
+      function applySearch() {
+        const query = $('searchInput').value.trim();
+        const container = $('markdownOutput');
+        restoreSearchHighlights();
+
+        if (!query || state.rawMode) {
+          $('searchCount').textContent = '';
+          return;
+        }
+
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.closest('script, style')) continue;
+          if (node.nodeValue.toLowerCase().includes(query.toLowerCase())) {
+            nodes.push(node);
+          }
+        }
+
+        let count = 0;
+        const escRe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${escRe})`, 'gi');
+        const lowered = query.toLowerCase();
+
+        nodes.forEach(textNode => {
+          const value = textNode.nodeValue;
+          const parts = value.split(re);
+          if (parts.length <= 1) return;
+          const added = [];
+          let anchor = textNode;
+          textNode.nodeValue = parts[0] || '';
+          for (let k = 1; k < parts.length; k++) {
+            const part = parts[k];
+            if (!part) continue;
+            let newNode;
+            if (part.toLowerCase() === lowered) {
+              newNode = document.createElement('mark');
+              newNode.className = 'search-hit';
+              newNode.textContent = part;
+              count++;
+            } else {
+              newNode = document.createTextNode(part);
+            }
+            anchor.after(newNode);
+            anchor = newNode;
+            added.push(newNode);
+          }
+          searchHighlights.push({ node: textNode, orig: value, added });
+        });
+
+        $('searchCount').textContent = count ? `${count.toLocaleString('fa-IR')} مورد` : '۰ مورد';
+      }
+
+      // Event Listeners
+      $('openFileBtn').addEventListener('click', () => $('fileInput').click());
+      $('dropOpenBtn').addEventListener('click', () => $('fileInput').click());
+      $('openFolderBtn').addEventListener('click', () => $('folderInput').click());
+      $('dropOpenFolderBtn').addEventListener('click', () => $('folderInput').click());
+      $('fileInput').addEventListener('change', (e) => {
+        const files = [...e.target.files];
+        e.target.value = '';
+        if (files.length) handleFiles(files);
+      });
+      $('folderInput').addEventListener('change', (e) => {
+        const files = [...e.target.files];
+        e.target.value = '';
+        if (files.length) handleFolderInput(files);
+      });
+
+      // Drag & Drop anywhere
+      ['dragenter', 'dragover'].forEach(ev => {
+        document.addEventListener(ev, (e) => {
+          e.preventDefault();
+          document.body.classList.add('is-dragover');
+          $('dropzone').classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        document.addEventListener(ev, (e) => {
+          e.preventDefault();
+          if (ev === 'drop' || e.target === document.documentElement) {
+            document.body.classList.remove('is-dragover');
+            $('dropzone').classList.remove('is-dragover');
+          }
+        });
+      });
+      document.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (!dt) return;
+        // Entry handles must be taken synchronously inside the drop event
+        const roots = [];
+        for (const item of [...(dt.items || [])]) {
+          if (item.kind !== 'file' || typeof item.webkitGetAsEntry !== 'function') continue;
+          const entry = item.webkitGetAsEntry();
+          if (entry) roots.push(entry);
+        }
+        if (roots.some(r => r.isDirectory)) {
+          (async () => {
+            const out = [];
+            for (const root of roots) await walkDroppedEntry(root, out);
+            await importFolderCandidates(out);
+          })();
+          return;
+        }
+        if (dt.files?.length) handleFiles([...dt.files]);
+      });
+
+      // Paste dialog
+      $('pasteBtn').addEventListener('click', () => $('pasteDialog').showModal());
+      $('dropPasteBtn').addEventListener('click', () => $('pasteDialog').showModal());
+      $('cancelPasteBtn').addEventListener('click', () => $('pasteDialog').close());
+      $('confirmPasteBtn').addEventListener('click', () => {
+        const text = $('pasteTextarea').value;
+        if (text.trim()) {
+          addDocument(`pasted-${state.files.length + 1}.md`, text);
+          $('pasteTextarea').value = '';
+        }
+        $('pasteDialog').close();
+      });
+
+      // Sample document
+      $('loadSampleBtn').addEventListener('click', () => {
+        addDocument('sample-guide.md', `# خوش آمدید به نمایشگر پیشرفته Markdown
+
+این ابزار برای مطالعه راحت اسناد **فارسی** و **انگلیسی** (دو‌زبانه) طراحی شده است.
+
+## امکانات کلیدی
+- پشتیبانی از فایل‌های \`.md\`، \`.txt\`، \`.json\`، \`.csv\`، \`.log\` و کدها
+- انتخاب جداگانه فونت **فارسی**، **لاتین** و **Monospace** (یا آپلود فونت شخصی از سیستم)
+- شخصی‌سازی کامل رنگ‌ها، تم‌های آماده (روشن، تیره، سپیا، نورد، کنتراست بالا)
+- تنظیم اندازه فونت، فاصله خطوط، عرض ستون مطالعه و جهت متن
+
+> نکته: از منوی **شخصی‌سازی** در بالای صفحه می‌توانید ظاهر صفحه را دقیقاً مطابق سلیقه خود تنظیم کنید.
+
+### نمونه جدول
+| ویژگی | وضعیت | توضیحات |
+| --- | --- | --- |
+| فونت فارسی | فعال | Vazirmatn, IBM Plex, Noto Naskh, Lalezar |
+| جدول واکنش‌گرا | فعال | اسکرول نرم با هدر چسبان |
+| کدهای رنگی | فعال | با دکمه کپی سریع |
+
+### نمونه کد
+\`\`\`bash
+# بررسی لاگ‌های سیستم
+grep "Failed password" /var/log/auth.log | tail -n 10
+\`\`\`
+
+- [x] پشتیبانی از چک‌لیست‌ها
+- [ ] فایل خود را بکشید و رها کنید!`);
+      });
+
+      $('toggleSidebarBtn').addEventListener('click', () => {
+        $('sidebar').classList.toggle('is-collapsed');
+      });
+
+      $('clearFilesBtn').addEventListener('click', () => {
+        state.files = [];
+        state.activeId = null;
+        state.collapsedFolders.clear();
+        persistClear();
+        persistMeta();
+        renderFileList();
+        renderActiveFile();
+      });
+
+      function renderRawToggleLabel() {
+        $('toggleRawBtn').innerHTML = state.rawMode
+          ? iconHTML('eye') + '<span class="btn-text"> نمایش رندر</span>'
+          : iconHTML('file-text') + '<span class="btn-text"> خام</span>';
+      }
+
+      $('toggleRawBtn').addEventListener('click', () => {
+        state.rawMode = !state.rawMode;
+        renderRawToggleLabel();
+        persistMeta();
+        renderActiveFile();
+      });
+
+      $('printBtn').addEventListener('click', () => window.print());
+      $('searchInput').addEventListener('input', applySearch);
+
+      // Reading progress bar
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        $('progressBar').style.width = pct + '%';
+      }, { passive: true });
+
+      // Topbar auto-hide, back-to-top, TOC scroll-spy
+      let lastY = 0, spyRaf = 0;
+      const toTop = $('toTopBtn'), topbar = document.querySelector('.topbar');
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        topbar.classList.toggle('is-hidden', state.settings.autoHideBar && y > lastY && y > 160);
+        toTop.classList.toggle('is-shown', y > 600);
+        lastY = y;
+        if (spyRaf) return;
+        spyRaf = requestAnimationFrame(() => {
+          spyRaf = 0;
+          let cur = null;
+          for (const h of $('markdownOutput').querySelectorAll('h1,h2,h3,h4')) {
+            if (h.getBoundingClientRect().top <= 110) cur = h; else break;
+          }
+          document.querySelectorAll('.toc-link').forEach(a => a.classList.toggle('is-active', !!cur && a.getAttribute('href') === '#' + cur.id));
+        });
+      }, { passive: true });
+      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Settings dialog
+      const settingsDialog = $('settingsDialog');
+      $('openSettingsBtn').addEventListener('click', () => settingsDialog.showModal());
+      $('closeSettingsBtn').addEventListener('click', () => settingsDialog.close());
+      settingsDialog.addEventListener('click', (e) => {
+        if (e.target === settingsDialog) settingsDialog.close();
+      });
+
+      // Settings bindings
+      document.querySelectorAll('#schemeSegmented button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.scheme = btn.dataset.scheme;
+          if (state.settings.preset !== 'default' && state.settings.preset !== 'custom') {
+            state.settings.preset = 'default';
+          }
+          saveSettings();
+          applySettings();
+        });
+      });
+
+      document.querySelectorAll('#dirSegmented button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.dir = btn.dataset.dir;
+          saveSettings();
+          applySettings();
+        });
+      });
+
+      const bindSelect = (id, key) => {
+        $(id).addEventListener('change', (e) => {
+          state.settings[key] = e.target.value;
+          saveSettings();
+          applySettings();
+        });
+      };
+      bindSelect('presetSelect', 'preset');
+      bindSelect('fontFaSelect', 'fontFa');
+      bindSelect('fontEnSelect', 'fontEn');
+      bindSelect('fontMonoSelect', 'fontMono');
+      bindSelect('alignSelect', 'align');
+
+      const bindRange = (id, key) => {
+        $(id).addEventListener('input', (e) => {
+          state.settings[key] = parseFloat(e.target.value);
+          saveSettings();
+          applySettings();
+        });
+      };
+      bindRange('fontSizeRange', 'fontSize');
+      bindRange('lineHeightRange', 'lineHeight');
+      bindRange('paraSpacingRange', 'paraSpacing');
+      bindRange('widthRange', 'contentWidth');
+      bindRange('headingScaleRange', 'headingScale');
+
+      const bindColor = (id, key) => {
+        $(id).addEventListener('input', (e) => {
+          state.settings.preset = 'custom';
+          state.settings.customColors[key] = e.target.value;
+          saveSettings();
+          applySettings();
+        });
+      };
+      bindColor('colorBg', 'bg');
+      bindColor('colorSurface', 'surface');
+      bindColor('colorText', 'text');
+      bindColor('colorAccent', 'accent');
+      bindColor('colorCodeBg', 'codeBg');
+      bindColor('colorCodeText', 'codeText');
+
+      bindSelect('trTargetSelect', 'trTarget');
+      bindSelect('trTriggerSelect', 'trTrigger');
+      bindSelect('motionSelect', 'motion');
+      bindRange('radiusRange', 'radius');
+      const bindChk = (id, key) => $(id).addEventListener('change', (e) => {
+        state.settings[key] = e.target.checked;
+        saveSettings();
+        applySettings();
+      });
+      bindChk('trBilingualChk', 'trBilingual');
+      bindChk('autoHideChk', 'autoHideBar');
+      bindChk('wrapCodeChk', 'wrapCode');
+
+      // Custom local font loader
+      $('customFontInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const buf = await file.arrayBuffer();
+          const fontName = 'UserCustomFont_' + Date.now();
+          const face = new FontFace(fontName, buf);
+          await face.load();
+          document.fonts.add(face);
+          state.customFontName = fontName;
+          applySettings();
+        } catch (err) {
+          alert('خطا در بارگذاری فونت: ' + err.message);
+        }
+      });
+
+      // Export / Import / Reset settings
+      $('exportSettingsBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.settings, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'md-reader-settings.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      $('importSettingsBtn').addEventListener('click', () => $('importSettingsFile').click());
+      $('importSettingsFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          state.settings = { ...DEFAULT_SETTINGS, ...parsed };
+          saveSettings();
+          applySettings();
+        } catch {
+          alert('فایل تنظیمات معتبر نیست.');
+        }
+      });
+
+      $('resetSettingsBtn').addEventListener('click', () => {
+        state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        state.customFontName = null;
+        saveSettings();
+        applySettings();
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'mdr-color-scheme' || e.key === 'mdr-settings') {
+          loadSettings();
+          applySettings();
+        }
+      });
+
+      // Deferred CDN libraries (marked, DOMPurify, highlight.js) can finish after
+      // restoreSession on refresh. Wait briefly for DOMContentLoaded so the first
+      // render uses the full parser; fallbackMarkdown still renders tables offline.
+      function waitForLibraries(timeoutMs = 1000) {
+        if (document.readyState !== 'loading' || window.marked) return Promise.resolve();
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            document.removeEventListener('DOMContentLoaded', finish);
+            resolve();
+          };
+          const timer = setTimeout(finish, timeoutMs);
+          document.addEventListener('DOMContentLoaded', finish);
+        });
+      }
+
+      const markedScriptEl = document.querySelector('script[src*="marked"]');
+      if (markedScriptEl) {
+        markedScriptEl.addEventListener('load', () => {
+          if (!renderedWithFallback || fullTr.active || state.rawMode) return;
+          const file = state.files.find(f => f.id === state.activeId);
+          if (file && /^(md|markdown)$/i.test(file.ext || '')) renderActiveFile();
+        });
+      }
+
+      loadSettings();
+      applySettings();
+      renderRawToggleLabel();
+      initSelectionTranslate();
+      const librariesReady = waitForLibraries();
+      persistence = await createPersistence();
+      await librariesReady;
+      await restoreSession();
+    })();
+  </script>
+</body>
+</html>
