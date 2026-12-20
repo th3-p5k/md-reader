@@ -375,14 +375,17 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto auto 1fr;
       align-items: start;
       max-width: 100%;
     }
 
     /* Left/Start TOC & Files Sidebar */
     .sidebar {
-      width: 270px;
+      width: var(--sidebar-w, 270px);
+      flex: none;
+      overflow-x: hidden;
+      text-align: var(--sidebar-align, right);
       position: sticky;
       inset-block-start: 56px;
       height: calc(100dvh - 56px);
@@ -417,38 +420,6 @@
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.4rem;
-      padding: 0.42rem 0.6rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      color: var(--text);
-      border: 1px solid transparent;
-    }
-
-    .file-item:hover {
-      background: var(--surface-alt);
-    }
-
-    .file-item.is-active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-      font-weight: 600;
-    }
-
-    .file-item-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      direction: ltr;
-      text-align: start;
     }
 
     .file-remove {
@@ -1016,82 +987,270 @@
       height: 0.9em;
     }
 
-    /* Folder groups in the file sidebar */
-    .folder-group {
-      list-style: none;
+    /* ===== Sidebar resizer ===== */
+    .sidebar-resizer {
+      position: sticky;
+      inset-block-start: 56px;
+      height: calc(100dvh - 56px);
+      width: 9px;
+      margin-inline: -4px;
+      cursor: col-resize;
+      z-index: 5;
+      touch-action: none;
+      outline: none;
     }
 
-    .folder-group summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.4rem 0.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      user-select: none;
+    .sidebar-resizer::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 4px;
+      width: 2px;
+      background: transparent;
+      transition: background-color 0.15s;
     }
 
-    .folder-group summary::-webkit-details-marker {
+    .sidebar-resizer:hover::after,
+    .sidebar-resizer.is-dragging::after,
+    .sidebar-resizer:focus-visible::after {
+      background: var(--accent);
+    }
+
+    .sidebar.is-collapsed + .sidebar-resizer {
       display: none;
     }
 
-    .folder-group summary:hover {
-      background: var(--surface-alt);
-      color: var(--text);
+    body.is-resizing {
+      cursor: col-resize;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    .folder-group .folder-chevron {
-      flex: 0 0 auto;
-      width: 0.85em;
-      height: 0.85em;
-      transform: rotate(90deg);
+    /* ===== Sidebar side (right is the default in this RTL page) ===== */
+    .workspace[data-side="left"] {
+      grid-template-columns: 1fr auto auto;
+    }
+
+    .workspace[data-side="left"] > .reader-stage { order: 1; }
+    .workspace[data-side="left"] > .sidebar-resizer { order: 2; }
+    .workspace[data-side="left"] > .sidebar {
+      order: 3;
+      border-inline-end: none;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    /* Left alignment: flip the sections to LTR so icons, indent and chevrons move to the left too */
+    .sidebar[data-align="left"] .sidebar-section {
+      direction: ltr;
+    }
+
+    .sidebar[data-align="left"] .tree-dir.is-collapsed > .tree-row .tree-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .toc-link {
+      unicode-bidi: plaintext;
+    }
+
+    /* ===== File tree (VS Code style) ===== */
+    .file-list {
+      gap: 0;
+    }
+
+    .sidebar .sidebar-section {
+      flex: none;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    .tree-children::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gd, 0) * 14px + 14px);
+      border-inline-start: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .tree-dir.is-collapsed > .tree-children {
+      display: none;
+    }
+
+    .tree-row {
+      --d: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 28px;
+      padding-block: 0.15rem;
+      padding-inline: calc(var(--d) * 14px + 6px) 0.4rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .tree-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .tree-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .tree-file.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+      font-weight: 600;
+    }
+
+    .tree-twisty {
+      flex: none;
+      width: 16px;
+      height: 16px;
+    }
+
+    .tree-chevron {
+      color: var(--text-muted);
       transition: transform 0.15s ease;
     }
 
-    .folder-group details[open] .folder-chevron {
-      transform: rotate(0deg);
+    .tree-dir.is-collapsed > .tree-row .tree-chevron {
+      transform: rotate(90deg);
     }
 
-    .folder-group .folder-icon {
-      flex: 0 0 auto;
-      width: 0.95em;
-      height: 0.95em;
+    .tree-icon {
+      flex: none;
+      width: 1.05em;
+      height: 1.05em;
+      color: var(--text-muted);
+    }
+
+    .tree-folder .tree-icon,
+    .tree-file.is-active .tree-icon {
       color: var(--accent);
     }
 
-    .folder-group .folder-name {
+    .tree-folder .icon-closed {
+      display: none;
+    }
+
+    .tree-dir.is-collapsed > .tree-row .icon-closed {
+      display: inline-block;
+    }
+
+    .tree-dir.is-collapsed > .tree-row .icon-open {
+      display: none;
+    }
+
+    .tree-name {
       flex: 1 1 auto;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      direction: ltr;
-      text-align: start;
+      unicode-bidi: plaintext;
+      text-align: var(--sidebar-align, right);
     }
 
-    .folder-group .folder-count {
-      flex: 0 0 auto;
-      font-size: 0.72rem;
-      font-weight: 500;
+    .tree-count {
+      flex: none;
+      font-size: 0.7rem;
       color: var(--text-muted);
       background: var(--surface-alt);
       border-radius: 999px;
-      padding: 0.05rem 0.42rem;
+      padding: 0.02rem 0.4rem;
     }
 
-    .folder-files {
-      list-style: none;
-      margin: 0.15rem 0 0.45rem;
-      padding: 0;
-      padding-inline-start: 0.6rem;
-      border-inline-start: 1px dashed var(--border);
-      margin-inline-start: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
+    .tree-dirty {
+      display: none;
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .tree-row.is-dirty .tree-dirty {
+      display: inline-block;
+    }
+
+    .tree-row .file-remove {
+      opacity: 0;
+    }
+
+    .tree-row:hover .file-remove,
+    .tree-row:focus-within .file-remove,
+    .tree-row.is-active .file-remove {
+      opacity: 1;
+    }
+
+    .tree-row .file-remove:hover {
+      color: #ef4444;
+    }
+
+    @media (hover: none) {
+      .tree-row .file-remove { opacity: 1; }
+    }
+
+    /* ===== Editor (edit + live preview) ===== */
+    .doc-meta-end {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .doc-meta-bar .btn {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.78rem;
+    }
+
+    .dirty-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .doc-card.is-editing {
+      width: 100%;
+    }
+
+    .doc-card.is-editing .doc-panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .doc-card.is-editing .raw-editor,
+    .doc-card.is-editing .markdown-body {
+      height: calc(100dvh - 200px);
+      min-height: 320px;
+    }
+
+    .doc-card.is-editing .raw-editor {
+      resize: none;
+    }
+
+    .doc-card.is-editing .markdown-body {
+      overflow: auto;
+      padding: 0.75rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
     }
 
     .toast {
@@ -1331,6 +1490,25 @@
       .workspace {
         grid-template-columns: 1fr;
       }
+      .sidebar-resizer {
+        display: none;
+      }
+      .workspace[data-side="left"] {
+        grid-template-columns: 1fr;
+      }
+      .workspace[data-side="left"] > * {
+        order: 0;
+      }
+      .workspace[data-side="left"] > .sidebar {
+        border-inline-start: none;
+      }
+      .doc-card.is-editing .doc-panes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .doc-card.is-editing .raw-editor,
+      .doc-card.is-editing .markdown-body {
+        height: 60dvh;
+      }
       .sidebar {
         position: static;
         width: 100%;
@@ -1342,7 +1520,7 @@
     }
 
     @media print {
-      .topbar, .sidebar, .progress-bar, .copy-code-btn, .doc-meta-bar, .sel-translate-btn, .translate-panel, .tr-status, .to-top {
+      .topbar, .sidebar, .sidebar-resizer, .progress-bar, .copy-code-btn, .doc-meta-bar, .sel-translate-btn, .translate-panel, .tr-status, .to-top {
         display: none !important;
       }
       .workspace {
@@ -1391,6 +1569,12 @@
       <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
       <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
       <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+      <symbol id="i-file-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></symbol>
+      <symbol id="i-braces" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
     </defs>
   </svg>
 
@@ -1430,6 +1614,10 @@
       <button class="btn" id="pasteBtn">
         <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
         <span class="btn-text">چسباندن متن</span>
+      </button>
+      <button class="btn" id="toggleEditBtn" aria-pressed="false" title="ویرایش متن با پیش‌نمایش زنده">
+        <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+        <span class="btn-text">ویرایش</span>
       </button>
       <button class="btn" id="toggleRawBtn" title="نمایش کد خام / رندر شده">
         <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
@@ -1471,6 +1659,7 @@
         </ul>
       </div>
     </aside>
+    <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="تغییر عرض نوار کناری" aria-valuemin="200" aria-valuemax="720" aria-valuenow="270" tabindex="0" title="برای تغییر عرض بکشید — دابل‌کلیک: بازنشانی"></div>
 
     <main class="reader-stage">
       <section class="dropzone" id="dropzone">
@@ -1490,10 +1679,19 @@
       <article class="doc-card" id="docCard">
         <div class="doc-meta-bar">
           <span id="docFileName">سند</span>
-          <span id="docStats"></span>
+          <span class="doc-meta-end">
+            <span id="docStats"></span>
+            <span class="dirty-badge" id="dirtyBadge" hidden>ویرایش‌شده</span>
+            <button type="button" class="btn" id="downloadBtn" title="دانلود فایل (Ctrl+S در حالت ویرایش)">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              دانلود
+            </button>
+          </span>
         </div>
-        <div class="markdown-body" id="markdownOutput"></div>
-        <textarea class="raw-editor" id="rawOutput" hidden readonly></textarea>
+        <div class="doc-panes">
+          <textarea class="raw-editor" id="rawOutput" hidden readonly spellcheck="false" dir="auto" aria-label="ویرایشگر متن"></textarea>
+          <div class="markdown-body" id="markdownOutput"></div>
+        </div>
       </article>
     </main>
   </div>
@@ -1629,6 +1827,23 @@
             <button type="button" data-dir="auto">خودکار</button>
             <button type="button" data-dir="rtl">راست‌چین</button>
             <button type="button" data-dir="ltr">چپ‌چین</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">موقعیت نوار کناری در صفحه</span>
+          <div class="segmented" id="sidebarSideSegmented" style="grid-template-columns: repeat(2, 1fr);">
+            <button type="button" data-side="right">راست</button>
+            <button type="button" data-side="left">چپ</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">تراز متن نوار کناری</span>
+          <div class="segmented" id="sidebarAlignSegmented">
+            <button type="button" data-align="right">راست</button>
+            <button type="button" data-align="center">وسط</button>
+            <button type="button" data-align="left">چپ</button>
           </div>
         </div>
 
@@ -2765,6 +2980,7 @@
         files: [], // { id, name, content, ext, folder?, path? }
         activeId: null,
         rawMode: false,
+        editMode: false,
         collapsedFolders: new Set(),
         customFontName: null,
         settings: {
@@ -2775,6 +2991,8 @@
           fontMono: '"JetBrains Mono", monospace',
           dir: 'auto',
           align: 'start',
+          sidebarAlign: 'right',
+          sidebarSide: 'right',
           fontSize: 17,
           lineHeight: 1.85,
           paraSpacing: 1.15,
@@ -2891,6 +3109,15 @@
         $('fontEnSelect').value = s.fontEn;
         $('fontMonoSelect').value = s.fontMono;
         $('alignSelect').value = s.align;
+        root.style.setProperty('--sidebar-align', s.sidebarAlign);
+        $('sidebar').dataset.align = s.sidebarAlign;
+        document.querySelector('.workspace').dataset.side = s.sidebarSide === 'left' ? 'left' : 'right';
+        document.querySelectorAll('#sidebarSideSegmented button').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.side === s.sidebarSide);
+        });
+        document.querySelectorAll('#sidebarAlignSegmented button').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.align === s.sidebarAlign);
+        });
         $('fontSizeRange').value = s.fontSize;
         $('fontSizeVal').textContent = s.fontSize + 'px';
         $('lineHeightRange').value = s.lineHeight;
@@ -3111,7 +3338,8 @@
 
         if (!file) {
           dropzone.hidden = false;
-          docCard.classList.remove('is-visible');
+          docCard.classList.remove('is-visible', 'is-editing');
+          if (state.editMode) { state.editMode = false; renderEditToggleLabel(); }
           $('tocList').innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">تیترهای سند اینجا نمایش داده می‌شوند</li>';
           return;
         }
@@ -3119,26 +3347,29 @@
         dropzone.hidden = true;
         docCard.classList.add('is-visible');
 
-        const words = file.content.trim().split(/\s+/).filter(Boolean).length;
-        const lines = file.content.split(/\r?\n/).length;
-        const readMin = Math.max(1, Math.round(words / 200));
-        const displayPath = file.folder ? `${file.folder}/${file.path || file.name}` : file.name;
-        $('docFileName').replaceChildren(makeIcon('file-text'), document.createTextNode(' ' + displayPath));
-        $('docFileName').title = displayPath;
-        $('docStats').textContent = `${lines.toLocaleString('fa-IR')} خط · ${words.toLocaleString('fa-IR')} کلمه · حدود ${readMin.toLocaleString('fa-IR')} دقیقه مطالعه`;
+        updateDocMeta(file);
 
         const mdOut = $('markdownOutput');
         const rawOut = $('rawOutput');
+        const editing = state.editMode;
+        docCard.classList.toggle('is-editing', editing);
         rawOut.value = file.content;
+        rawOut.readOnly = !editing;
 
-        if (state.rawMode) {
+        if (state.rawMode && !editing) {
           mdOut.hidden = true;
           rawOut.hidden = false;
           return;
         }
+        rawOut.hidden = !editing;
         mdOut.hidden = false;
-        rawOut.hidden = true;
+        renderPreviewBody(file, !editing);
+      }
 
+      function renderPreviewBody(file, animate) {
+        const mdOut = $('markdownOutput');
+        restoreSearchHighlights();
+        renderedWithFallback = false;
         const ext = file.ext.toLowerCase();
         let html = '';
 
@@ -3171,9 +3402,11 @@
         buildToc(mdOut);
         applySearch();
         mdOut.classList.remove('is-entering');
-        void mdOut.offsetWidth;
-        [...mdOut.children].slice(0, 14).forEach((c, i) => { c.style.animationDelay = (i * 35) + 'ms'; });
-        mdOut.classList.add('is-entering');
+        if (animate) {
+          void mdOut.offsetWidth;
+          [...mdOut.children].slice(0, 14).forEach((c, i) => { c.style.animationDelay = (i * 35) + 'ms'; });
+          mdOut.classList.add('is-entering');
+        }
       }
 
       function enhanceRenderedDom(container) {
@@ -3242,41 +3475,233 @@
         });
       }
 
-      function buildFileItem(f) {
-        const li = document.createElement('li');
-        li.className = 'file-item' + (f.id === state.activeId ? ' is-active' : '');
-        li.title = f.folder ? `${f.folder}/${f.path || f.name}` : f.name;
+      /* ---------- File tree (VS Code style) ---------- */
+      const treeCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      let editTimer = 0, saveTimer = 0, pendingSave = null;
 
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'file-item-name';
-        nameSpan.textContent = f.path || f.name;
-        li.appendChild(nameSpan);
+      function filePathSegments(f) {
+        const segs = [];
+        if (f.folder) segs.push(f.folder);
+        segs.push(...String(f.path || f.name).split('/').filter(Boolean));
+        return segs;
+      }
 
+      function fileIconName(ext) {
+        ext = (ext || '').toLowerCase();
+        if (['md', 'markdown', 'txt', 'log'].includes(ext)) return 'file-text';
+        if (ext === 'json') return 'braces';
+        if (ext === 'csv' || ext === 'tsv') return 'table';
+        if (['js', 'py', 'sh', 'css', 'xml', 'html', 'htm', 'yaml', 'yml'].includes(ext)) return 'file-code';
+        return 'file';
+      }
+
+      function buildFileTree(files) {
+        const rootNode = { name: '', key: '', dirs: new Map(), files: [], count: 0 };
+        for (const f of files) {
+          const segs = filePathSegments(f);
+          let node = rootNode;
+          for (let i = 0; i < segs.length - 1; i++) {
+            let child = node.dirs.get(segs[i]);
+            if (!child) {
+              child = { name: segs[i], key: node.key ? node.key + '/' + segs[i] : segs[i], dirs: new Map(), files: [], count: 0 };
+              node.dirs.set(segs[i], child);
+            }
+            child.count++;
+            node = child;
+          }
+          node.files.push(f);
+        }
+        return rootNode;
+      }
+
+      // Expand every folder above a file so it is visible in the tree
+      function revealFile(f) {
+        const segs = filePathSegments(f);
+        let key = '';
+        for (let i = 0; i < segs.length - 1; i++) {
+          key = key ? key + '/' + segs[i] : segs[i];
+          state.collapsedFolders.delete(key);
+        }
+      }
+
+      function updateDocMeta(file) {
+        const words = file.content.trim().split(/\s+/).filter(Boolean).length;
+        const lines = file.content.split(/\r?\n/).length;
+        const readMin = Math.max(1, Math.round(words / 200));
+        const displayPath = filePathSegments(file).join('/');
+        $('docFileName').replaceChildren(makeIcon('file-text'), document.createTextNode(' ' + displayPath));
+        $('docFileName').title = displayPath;
+        $('docStats').textContent = `${lines.toLocaleString('fa-IR')} خط · ${words.toLocaleString('fa-IR')} کلمه · حدود ${readMin.toLocaleString('fa-IR')} دقیقه مطالعه`;
+        $('dirtyBadge').hidden = !file.dirty;
+      }
+
+      function markDirty(file) {
+        const row = $('fileList').querySelector(`.tree-row[data-id="${CSS.escape(file.id)}"]`);
+        if (row) row.classList.toggle('is-dirty', !!file.dirty);
+        $('dirtyBadge').hidden = !file.dirty;
+      }
+
+      // Persist any pending edit right now (before switching file / closing)
+      function flushEdits() {
+        clearTimeout(editTimer);
+        clearTimeout(saveTimer);
+        if (pendingSave) {
+          persistFile(pendingSave);
+          pendingSave = null;
+        }
+      }
+
+      function selectFile(id) {
+        if (id === state.activeId) return;
+        flushEdits();
+        state.activeId = id;
+        persistMeta();
+        updateTreeSelection();
+        renderActiveFile();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateTreeSelection() {
+        const rows = $('fileList').querySelectorAll('.tree-row');
+        let tabbable = null;
+        rows.forEach((row) => {
+          if (row.classList.contains('tree-file')) {
+            const active = row.dataset.id === state.activeId;
+            row.classList.toggle('is-active', active);
+            row.setAttribute('aria-selected', String(active));
+            if (active) tabbable = row;
+          }
+          row.tabIndex = -1;
+        });
+        const target = tabbable || rows[0];
+        if (target) target.tabIndex = 0;
+      }
+
+      function makeRemoveButton(label, handler) {
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'file-remove';
-        rm.title = 'بستن فایل';
-        rm.setAttribute('aria-label', `بستن ${f.name}`);
+        rm.title = label;
+        rm.tabIndex = -1;
+        rm.setAttribute('aria-label', label);
         rm.appendChild(makeIcon('x'));
         rm.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
-          removeFilesByIds([f.id]);
+          handler();
         });
-        li.appendChild(rm);
+        return rm;
+      }
 
-        li.addEventListener('click', () => {
-          state.activeId = f.id;
-          persistMeta();
-          renderFileList();
-          renderActiveFile();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
+      function makeTreeName(text) {
+        const span = document.createElement('span');
+        span.className = 'tree-name';
+        span.textContent = text;
+        return span;
+      }
+
+      function buildTreeFile(f, depth) {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'none');
+        const row = document.createElement('div');
+        const active = f.id === state.activeId;
+        row.className = 'tree-row tree-file' + (active ? ' is-active' : '') + (f.dirty ? ' is-dirty' : '');
+        row.setAttribute('role', 'treeitem');
+        row.setAttribute('aria-level', String(depth + 1));
+        row.setAttribute('aria-selected', String(active));
+        row.tabIndex = -1;
+        row.dataset.id = f.id;
+        row.style.setProperty('--d', depth);
+        row.title = filePathSegments(f).join('/');
+
+        const spacer = document.createElement('span');
+        spacer.className = 'tree-twisty';
+        const dot = document.createElement('span');
+        dot.className = 'tree-dirty';
+        dot.title = 'ویرایش‌شده';
+        row.append(
+          spacer,
+          makeIcon(fileIconName(f.ext), 'icon tree-icon'),
+          makeTreeName(f.name),
+          dot,
+          makeRemoveButton(`بستن ${f.name}`, () => removeFilesByIds([f.id]))
+        );
+        row.addEventListener('click', () => selectFile(f.id));
+        li.appendChild(row);
         return li;
+      }
+
+      function buildTreeDir(node, depth) {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'none');
+        li.className = 'tree-dir';
+        const collapsed = state.collapsedFolders.has(node.key);
+        if (collapsed) li.classList.add('is-collapsed');
+
+        const row = document.createElement('div');
+        row.className = 'tree-row tree-folder';
+        row.setAttribute('role', 'treeitem');
+        row.setAttribute('aria-level', String(depth + 1));
+        row.setAttribute('aria-expanded', String(!collapsed));
+        row.tabIndex = -1;
+        row.style.setProperty('--d', depth);
+        row.title = node.key;
+
+        const count = document.createElement('span');
+        count.className = 'tree-count';
+        count.textContent = node.count.toLocaleString('fa-IR');
+        row.append(
+          makeIcon('chevron-down', 'icon tree-twisty tree-chevron'),
+          makeIcon('folder', 'icon tree-icon icon-closed'),
+          makeIcon('folder-open', 'icon tree-icon icon-open'),
+          makeTreeName(node.name),
+          count,
+          makeRemoveButton(`بستن همه فایل‌های پوشه ${node.name}`, () => removeFolder(node.key))
+        );
+        row.addEventListener('click', () => {
+          const nowCollapsed = li.classList.toggle('is-collapsed');
+          row.setAttribute('aria-expanded', String(!nowCollapsed));
+          if (nowCollapsed) state.collapsedFolders.add(node.key);
+          else state.collapsedFolders.delete(node.key);
+        });
+
+        const children = document.createElement('ul');
+        children.className = 'tree-children';
+        children.setAttribute('role', 'group');
+        children.style.setProperty('--gd', depth);
+        renderTreeLevel(node, depth + 1, children);
+
+        li.append(row, children);
+        return li;
+      }
+
+      function renderTreeLevel(node, depth, ul) {
+        const dirs = [...node.dirs.values()].sort((a, b) => treeCollator.compare(a.name, b.name));
+        const files = node.files.slice().sort((a, b) => treeCollator.compare(a.name, b.name));
+        for (const d of dirs) ul.appendChild(buildTreeDir(d, depth));
+        for (const f of files) ul.appendChild(buildTreeFile(f, depth));
+      }
+
+      function renderFileList() {
+        const list = $('fileList');
+        if (!state.files.length) {
+          list.removeAttribute('role');
+          list.innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">هنوز فایلی باز نشده است</li>';
+          return;
+        }
+        list.setAttribute('role', 'tree');
+        list.setAttribute('aria-label', 'فایل‌ها و پوشه‌ها');
+        list.replaceChildren();
+        renderTreeLevel(buildFileTree(state.files), 0, list);
+        updateTreeSelection();
       }
 
       function removeFilesByIds(ids) {
         if (!ids.length) return;
         const drop = new Set(ids);
+        if (state.files.some(x => drop.has(x.id) && x.dirty)
+            && !confirm('برخی از این فایل‌ها ویرایش شده‌اند و تغییراتشان دانلود نشده است. بسته شوند؟')) return;
+        flushEdits();
         const activeRemoved = drop.has(state.activeId);
         state.files = state.files.filter(x => !drop.has(x.id));
         if (activeRemoved) state.activeId = state.files[0]?.id ?? null;
@@ -3286,79 +3711,119 @@
         renderActiveFile();
       }
 
-      function removeFolder(folder) {
-        const ids = state.files.filter(f => f.folder === folder).map(f => f.id);
-        state.collapsedFolders.delete(folder);
+      function removeFolder(key) {
+        const prefix = key + '/';
+        const ids = state.files
+          .filter(f => filePathSegments(f).join('/').startsWith(prefix))
+          .map(f => f.id);
+        for (const k of [...state.collapsedFolders]) {
+          if (k === key || k.startsWith(prefix)) state.collapsedFolders.delete(k);
+        }
         removeFilesByIds(ids);
       }
 
-      function buildFolderGroup(folder) {
-        const li = document.createElement('li');
-        li.className = 'folder-group';
-        const details = document.createElement('details');
-        details.open = !state.collapsedFolders.has(folder);
-        details.addEventListener('toggle', () => {
-          if (details.open) state.collapsedFolders.delete(folder);
-          else state.collapsedFolders.add(folder);
-        });
+      // Keyboard navigation (arrows / Home / End / Enter), like VS Code's explorer
+      $('fileList').addEventListener('keydown', (e) => {
+        const row = e.target;
+        if (!(row instanceof Element) || !row.classList.contains('tree-row')) return;
+        const rows = [...$('fileList').querySelectorAll('.tree-row')]
+          .filter(r => !r.closest('.tree-dir.is-collapsed > .tree-children'));
+        const i = rows.indexOf(row);
+        const rtl = getComputedStyle($('fileList')).direction === 'rtl';
+        const expandKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+        const collapseKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+        const isDir = row.classList.contains('tree-folder');
+        const isOpen = row.getAttribute('aria-expanded') === 'true';
+        const focusRow = (r) => { if (r) { r.focus(); e.preventDefault(); } };
 
-        const summary = document.createElement('summary');
-        summary.appendChild(makeIcon('chevron-down', 'icon folder-chevron'));
-        summary.appendChild(makeIcon('folder', 'icon folder-icon'));
-
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'folder-name';
-        nameSpan.textContent = folder;
-        nameSpan.title = folder;
-        summary.appendChild(nameSpan);
-
-        const count = document.createElement('span');
-        count.className = 'folder-count';
-        summary.appendChild(count);
-
-        const rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'file-remove';
-        rm.title = 'بستن همه فایل‌های این پوشه';
-        rm.setAttribute('aria-label', `بستن فایل‌های پوشه ${folder}`);
-        rm.appendChild(makeIcon('x'));
-        rm.addEventListener('click', (e) => {
+        if (e.key === 'ArrowDown') focusRow(rows[i + 1]);
+        else if (e.key === 'ArrowUp') focusRow(rows[i - 1]);
+        else if (e.key === 'Home') focusRow(rows[0]);
+        else if (e.key === 'End') focusRow(rows[rows.length - 1]);
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
+        else if (e.key === expandKey && isDir) {
           e.preventDefault();
-          e.stopPropagation();
-          removeFolder(folder);
-        });
-        summary.appendChild(rm);
+          if (!isOpen) row.click(); else focusRow(row.parentElement.querySelector(':scope > .tree-children > li > .tree-row'));
+        } else if (e.key === collapseKey) {
+          e.preventDefault();
+          if (isDir && isOpen) row.click();
+          else focusRow(row.closest('ul.tree-children')?.parentElement.querySelector(':scope > .tree-row'));
+        }
+      });
+      $('fileList').addEventListener('focusin', (e) => {
+        if (!(e.target instanceof Element) || !e.target.classList.contains('tree-row')) return;
+        $('fileList').querySelectorAll('.tree-row').forEach(r => { r.tabIndex = -1; });
+        e.target.tabIndex = 0;
+      });
 
-        const files = document.createElement('ul');
-        files.className = 'folder-files';
-        details.appendChild(summary);
-        details.appendChild(files);
-        li.appendChild(details);
-        return { li, files, count };
+      /* ---------- Resizable sidebar ---------- */
+      const SIDEBAR_MIN = 200, SIDEBAR_MAX = 720, SIDEBAR_DEFAULT = 270;
+      let sidebarW = SIDEBAR_DEFAULT;
+
+      function clampSidebar(px) {
+        const max = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.floor(window.innerWidth * 0.6)));
+        return Math.round(Math.min(Math.max(px, SIDEBAR_MIN), max));
       }
 
-      function renderFileList() {
-        const list = $('fileList');
-        if (!state.files.length) {
-          list.innerHTML = '<li style="font-size: 0.82rem; color: var(--text-muted);">هنوز فایلی باز نشده است</li>';
-          return;
+      function setSidebarWidth(px, persist = true) {
+        sidebarW = clampSidebar(px);
+        root.style.setProperty('--sidebar-w', sidebarW + 'px');
+        $('sidebarResizer').setAttribute('aria-valuenow', String(sidebarW));
+        if (persist) {
+          try { localStorage.setItem('mdr-sidebar-w', String(sidebarW)); } catch {}
         }
-        list.innerHTML = '';
-        const groups = new Map();
-        for (const f of state.files) {
-          if (!f.folder) {
-            list.appendChild(buildFileItem(f));
-            continue;
-          }
-          let group = groups.get(f.folder);
-          if (!group) {
-            group = buildFolderGroup(f.folder);
-            groups.set(f.folder, group);
-            list.appendChild(group.li);
-          }
-          group.files.appendChild(buildFileItem(f));
-          group.count.textContent = group.files.children.length.toLocaleString('fa-IR');
-        }
+      }
+
+      function initSidebarResizer() {
+        const handle = $('sidebarResizer');
+        const sidebar = $('sidebar');
+        let saved = SIDEBAR_DEFAULT;
+        try {
+          const v = parseInt(localStorage.getItem('mdr-sidebar-w'), 10);
+          if (Number.isFinite(v)) saved = v;
+        } catch {}
+        setSidebarWidth(saved, false);
+
+        let dragging = false;
+        const onRight = () => state.settings.sidebarSide !== 'left';
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          handle.classList.remove('is-dragging');
+          document.body.classList.remove('is-resizing');
+          try { handle.releasePointerCapture(e.pointerId); } catch {}
+          setSidebarWidth(sidebarW);
+        };
+
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          dragging = true;
+          handle.classList.add('is-dragging');
+          document.body.classList.add('is-resizing');
+          try { handle.setPointerCapture(e.pointerId); } catch {}
+          e.preventDefault();
+        });
+        handle.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rect = sidebar.getBoundingClientRect();
+          setSidebarWidth(onRight() ? rect.right - e.clientX : e.clientX - rect.left, false);
+        });
+        handle.addEventListener('pointerup', endDrag);
+        handle.addEventListener('pointercancel', endDrag);
+        handle.addEventListener('dblclick', () => setSidebarWidth(SIDEBAR_DEFAULT));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 48 : 16;
+          const widenKey = onRight() ? 'ArrowLeft' : 'ArrowRight';
+          const shrinkKey = onRight() ? 'ArrowRight' : 'ArrowLeft';
+          if (e.key === widenKey) setSidebarWidth(sidebarW + step);
+          else if (e.key === shrinkKey) setSidebarWidth(sidebarW - step);
+          else if (e.key === 'Home') setSidebarWidth(SIDEBAR_MIN);
+          else if (e.key === 'End') setSidebarWidth(SIDEBAR_MAX);
+          else if (e.key === 'Enter') setSidebarWidth(SIDEBAR_DEFAULT);
+          else return;
+          e.preventDefault();
+        });
+        window.addEventListener('resize', () => setSidebarWidth(sidebarW, false));
       }
 
       function addDocument(name, content, meta = {}) {
@@ -3367,8 +3832,10 @@
         const file = { id, name, content, ext, addedAt: Date.now() };
         if (meta.folder) file.folder = meta.folder;
         if (meta.path) file.path = meta.path;
+        flushEdits();
         state.files.unshift(file);
         state.activeId = id;
+        revealFile(file);
         persistFile(file);
         persistMeta();
         renderFileList();
@@ -3541,8 +4008,10 @@
           };
         });
 
+        flushEdits();
         state.files = [...added, ...state.files];
         state.activeId = added[0].id;
+        revealFile(added[0]);
         stats.added = added.length;
         persistFiles(added);
         persistMeta();
@@ -3724,6 +4193,8 @@ grep "Failed password" /var/log/auth.log | tail -n 10
       });
 
       $('clearFilesBtn').addEventListener('click', () => {
+        if (state.files.some(f => f.dirty) && !confirm('برخی فایل‌ها ویرایش شده‌اند و دانلود نشده‌اند. همه بسته شوند؟')) return;
+        flushEdits();
         state.files = [];
         state.activeId = null;
         state.collapsedFolders.clear();
@@ -3740,6 +4211,7 @@ grep "Failed password" /var/log/auth.log | tail -n 10
       }
 
       $('toggleRawBtn').addEventListener('click', () => {
+        if (state.editMode) { flushEdits(); state.editMode = false; renderEditToggleLabel(); }
         state.rawMode = !state.rawMode;
         renderRawToggleLabel();
         persistMeta();
@@ -3777,6 +4249,73 @@ grep "Failed password" /var/log/auth.log | tail -n 10
       }, { passive: true });
       toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+      /* ---------- Text editing (editor + live preview) ---------- */
+      function renderEditToggleLabel() {
+        const btn = $('toggleEditBtn');
+        btn.innerHTML = state.editMode
+          ? iconHTML('check') + '<span class="btn-text"> پایان ویرایش</span>'
+          : iconHTML('pencil') + '<span class="btn-text"> ویرایش</span>';
+        btn.classList.toggle('is-on', state.editMode);
+        btn.setAttribute('aria-pressed', String(state.editMode));
+      }
+
+      $('toggleEditBtn').addEventListener('click', () => {
+        if (!state.activeId) {
+          showToast('ابتدا یک فایل باز کنید یا متنی بچسبانید.');
+          return;
+        }
+        flushEdits();
+        state.editMode = !state.editMode;
+        if (state.editMode) {
+          state.rawMode = false;
+          renderRawToggleLabel();
+        }
+        renderEditToggleLabel();
+        renderActiveFile();
+        if (state.editMode) $('rawOutput').focus();
+      });
+
+      $('rawOutput').addEventListener('input', () => {
+        if (!state.editMode) return;
+        const file = state.files.find(f => f.id === state.activeId);
+        if (!file) return;
+        file.content = $('rawOutput').value;
+        file.dirty = true;
+        pendingSave = file;
+        markDirty(file);
+        updateDocMeta(file);
+        clearTimeout(editTimer);
+        editTimer = setTimeout(() => {
+          if (!state.editMode || state.activeId !== file.id) return;
+          resetFullTranslation();
+          renderPreviewBody(file, false);
+        }, 250);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(flushEdits, 700);
+      });
+
+      function downloadActive() {
+        const file = state.files.find(f => f.id === state.activeId);
+        if (!file) return;
+        const type = /^(md|markdown)$/.test(file.ext) ? 'text/markdown' : 'text/plain';
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([file.content], { type: type + ';charset=utf-8' }));
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        file.dirty = false;
+        persistFile(file);
+        markDirty(file);
+        showToast(`«${file.name}» دانلود شد.`, 2500);
+      }
+      $('downloadBtn').addEventListener('click', downloadActive);
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's' && state.editMode) {
+          e.preventDefault();
+          downloadActive();
+        }
+      });
+
       // Settings dialog
       const settingsDialog = $('settingsDialog');
       $('openSettingsBtn').addEventListener('click', () => settingsDialog.showModal());
@@ -3792,6 +4331,22 @@ grep "Failed password" /var/log/auth.log | tail -n 10
           if (state.settings.preset !== 'default' && state.settings.preset !== 'custom') {
             state.settings.preset = 'default';
           }
+          saveSettings();
+          applySettings();
+        });
+      });
+
+      document.querySelectorAll('#sidebarSideSegmented button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.sidebarSide = btn.dataset.side;
+          saveSettings();
+          applySettings();
+        });
+      });
+
+      document.querySelectorAll('#sidebarAlignSegmented button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.sidebarAlign = btn.dataset.align;
           saveSettings();
           applySettings();
         });
@@ -3945,6 +4500,8 @@ grep "Failed password" /var/log/auth.log | tail -n 10
       loadSettings();
       applySettings();
       renderRawToggleLabel();
+      renderEditToggleLabel();
+      initSidebarResizer();
       initSelectionTranslate();
       const librariesReady = waitForLibraries();
       persistence = await createPersistence();
